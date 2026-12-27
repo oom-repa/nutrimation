@@ -18,14 +18,14 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div
         aria-live="polite"
-        className="pointer-events-none fixed inset-x-0 bottom-24 z-50 flex flex-col items-center gap-2 px-4"
+        className="pointer-events-none fixed inset-x-0 bottom-40 z-50 flex flex-col items-center gap-2 px-4"
       >
         {toasts.map((t) => (
           <div
             key={t.id}
             role="status"
-            className={`animate-pop rounded-full px-4 py-2 text-sm font-bold text-white shadow-lg ${
-              t.kind === "ok" ? "bg-basil" : "bg-danger"
+            className={`animate-pop rounded-2xl px-4 py-2.5 text-center text-sm font-bold text-white shadow-lg ${
+              t.kind === "ok" ? "bg-ink border border-ink-3" : "bg-danger"
             }`}
           >
             {t.text}

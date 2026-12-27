@@ -20,7 +20,7 @@ export function LogoMark({ size = 48, className = "" }: { size?: number; classNa
         <path d="M44 5 L54 14 L41 18 Z" />
         <path d="M20 59 L10 50 L23 46 Z" />
       </g>
-      <text x="32" y="39" textAnchor="middle" fontSize="20" fontWeight="900" fill="#1d3557" fontFamily="Nunito, system-ui, sans-serif">
+      <text x="32" y="39" textAnchor="middle" fontSize="20" fontWeight="900" fill="#1d3557" fontFamily="var(--font-bricolage), system-ui, sans-serif">
         N
       </text>
     </svg>
@@ -31,7 +31,7 @@ export function Logo({ size = 40 }: { size?: number }) {
   return (
     <span className="inline-flex items-center gap-2">
       <LogoMark size={size} />
-      <span className="text-ink font-black tracking-tight" style={{ fontSize: size * 0.55 }}>
+      <span className="display text-ink font-bold" style={{ fontSize: size * 0.55 }}>
         Nutrimation
       </span>
     </span>

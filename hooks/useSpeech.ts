@@ -125,7 +125,7 @@ export function useSpeechRecognition(opts: {
     };
     rec.onerror = (ev) => {
       if (ev.error === "not-allowed" || ev.error === "service-not-allowed") {
-        setError("Mikrofon není povolený – použij tlačítka.");
+        setError("Mikrofon není povolený – použijte tlačítka.");
         shouldRunRef.current = false;
       } else if (ev.error !== "no-speech" && ev.error !== "aborted") {
         setError(`Hlas: ${ev.error}`);

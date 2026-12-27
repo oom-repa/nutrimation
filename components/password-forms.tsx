@@ -1,8 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
-import { AuthFrame, FormError, PasswordField } from "@/components/auth-ui";
+import { AuthFrame, AuthLink, FormError, PasswordField } from "@/components/auth-ui";
 import { authClient } from "@/lib/auth-client";
 import { authErrorText } from "@/lib/auth-errors";
 
@@ -27,32 +26,30 @@ export function ForgotPasswordForm() {
     setPending(false);
   }
 
+  const back = <AuthLink href="/auth/sign-in">Zpět na přihlášení</AuthLink>;
+
+  if (sentTo) {
+    return (
+      <AuthFrame title="Podívejte se do e-mailu" footer={back}>
+        <p role="status">
+          Pokud k adrese <b className="break-all">{sentTo}</b> patří účet, poslali jsme na ni odkaz pro nové heslo. Platí jednu hodinu.
+        </p>
+      </AuthFrame>
+    );
+  }
+
   return (
-    <AuthFrame>
-      {sentTo ? (
-        <section className="card flex flex-col gap-3" role="status">
-          <h1 className="text-xl font-extrabold">Podívejte se do e-mailu</h1>
-          <p className="text-sm">
-            Pokud k adrese <b>{sentTo}</b> patří účet, poslali jsme na ni odkaz pro nové heslo. Platí jednu hodinu.
-          </p>
-        </section>
-      ) : (
-        <form onSubmit={submit} className="card flex flex-col gap-3">
-          <h1 className="text-xl font-extrabold">Zapomenuté heslo</h1>
-          <p className="text-muted text-sm">Pošleme vám odkaz, přes který si nastavíte nové.</p>
-          <label>
-            <span className="label">E-mail</span>
-            <input name="email" type="email" required autoComplete="email" className="input" />
-          </label>
-          <FormError>{error}</FormError>
-          <button disabled={pending} className="btn-primary">
-            {pending ? "Posílám…" : "Poslat odkaz"}
-          </button>
-        </form>
-      )}
-      <Link href="/auth/sign-in" className="text-muted mt-4 text-center text-sm underline">
-        Zpět na přihlášení
-      </Link>
+    <AuthFrame title="Zapomenuté heslo" subtitle="Pošleme vám odkaz, přes který si nastavíte nové." footer={back}>
+      <form onSubmit={submit} className="flex flex-col gap-4">
+        <label>
+          <span className="field-label">E-mail</span>
+          <input name="email" type="email" required autoComplete="email" className="input" />
+        </label>
+        <FormError>{error}</FormError>
+        <button disabled={pending} className="btn-primary min-h-14 rounded-2xl text-[17px]">
+          {pending ? "Posílám…" : "Poslat odkaz"}
+        </button>
+      </form>
     </AuthFrame>
   );
 }
@@ -82,27 +79,20 @@ export function ResetPasswordForm({ token }: { token: string | null }) {
     }
   }
 
+  const again = <AuthLink href="/auth/forgot-password">Poslat nový odkaz</AuthLink>;
+
+  if (!token) return <AuthFrame title="Odkaz už neplatí" subtitle={<span role="alert">Odkaz platí jednu hodinu a jde použít jen jednou.</span>} footer={again} />;
+
   return (
-    <AuthFrame>
-      {token ? (
-        <form onSubmit={submit} className="card flex flex-col gap-3">
-          <h1 className="text-xl font-extrabold">Nové heslo</h1>
-          <PasswordField name="password" label="Nové heslo (aspoň 8 znaků)" isNew />
-          <PasswordField name="again" label="Nové heslo znovu" isNew />
-          <FormError>{error}</FormError>
-          <button disabled={pending} className="btn-primary">
-            {pending ? "Ukládám…" : "Uložit heslo"}
-          </button>
-        </form>
-      ) : (
-        <section className="card" role="alert">
-          <h1 className="text-xl font-extrabold">Odkaz už neplatí</h1>
-          <p className="mt-2 text-sm">Odkaz platí jednu hodinu a jde použít jen jednou.</p>
-        </section>
-      )}
-      <Link href="/auth/forgot-password" className="text-muted mt-4 text-center text-sm underline">
-        Poslat nový odkaz
-      </Link>
+    <AuthFrame title="Nové heslo" footer={again}>
+      <form onSubmit={submit} className="flex flex-col gap-4">
+        <PasswordField name="password" label="Nové heslo (aspoň 8 znaků)" isNew />
+        <PasswordField name="again" label="Nové heslo znovu" isNew />
+        <FormError>{error}</FormError>
+        <button disabled={pending} className="btn-primary min-h-14 rounded-2xl text-[17px]">
+          {pending ? "Ukládám…" : "Uložit heslo"}
+        </button>
+      </form>
     </AuthFrame>
   );
 }

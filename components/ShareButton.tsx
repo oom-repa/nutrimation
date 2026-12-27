@@ -4,8 +4,8 @@ import { IconShare } from "@/components/Icons";
 import { useToast } from "@/components/Toast";
 import { shareText, type ShareableRecipe } from "@/lib/share";
 
-/** Mobil: systémová nabídka sdílení (WhatsApp…). Desktop nebo prohlížeč bez ní: text do schránky. */
-export function ShareButton({ recipe, className }: { recipe: ShareableRecipe; className?: string }) {
+/** Ikona sdílení. Mobil: systémová nabídka sdílení (WhatsApp…). Desktop nebo prohlížeč bez ní: text do schránky. */
+export function ShareButton({ recipe, disabled }: { recipe: ShareableRecipe; disabled?: boolean }) {
   const toast = useToast();
 
   async function share() {
@@ -28,8 +28,15 @@ export function ShareButton({ recipe, className }: { recipe: ShareableRecipe; cl
   }
 
   return (
-    <button type="button" className={className} onClick={share} data-testid="share-recipe">
-      <IconShare width={18} height={18} /> Sdílet
+    <button
+      type="button"
+      className="icon-btn hover:bg-surface-2 disabled:opacity-40"
+      aria-label="Sdílet recept"
+      disabled={disabled}
+      onClick={share}
+      data-testid="share-recipe"
+    >
+      <IconShare width={22} height={22} />
     </button>
   );
 }
