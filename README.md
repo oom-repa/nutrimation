@@ -67,20 +67,21 @@ Appka se teprve zkouší. Může být chvíli nedostupná a data můžeme kdykol
 
 **Co vyzkoušet**
 1. Založte si účet. Pro začátek v něm najdete pár ukázkových receptů.
-2. V „Odlehčit“ vložte vlastní recept jako text, potom zkuste odkaz z webu a fotku z kuchařky.
-3. Podívejte se na ušetřené kalorie a tabulku náhrad. Uvařili byste to takhle?
+2. V „Odlehčit“ vložte do pole vlastní recept, potom zkuste odkaz z webu a fotku z kuchařky.
+3. Podívejte se na ušetřené kalorie a na to, co se vyměnilo. Uvařili byste to takhle? Výměnu, kterou nechcete, vypněte a recept přepočítejte.
 4. Recept uložte a suroviny pošlete do Nákupu.
 5. Uvařte ho, třeba krok po kroku nahlas, a po dovaření dejte palec nahoru, nebo dolů.
 
 **Co funguje**
 - Odlehčení receptu (hlavní funkce): napíšete název jídla nebo vložíte text, odkaz či fotku a AI (Claude) vrátí týž recept v lehčí verzi. Z názvu se vezme běžná receptura.
-- Savings Badge: ušetřené kalorie na porci i na celý recept a procento úspory.
-- Tabulka náhrad s dopadem na chuť, srovnání surovin, bílkovin, tuků a sacharidů a postup odlehčené verze.
-- „Malá změna, velká proměna“: kolik by úspora udělala za rok, když jídlo jíte 1–7× týdně.
+- Ušetřené kalorie na porci, procento úspory a pruh, který porovná novou a původní porci.
+- Přehled výměn s dopadem na chuť, suroviny s označením vyměněných, bílkoviny, tuky, sacharidy a postup.
+- Vypnutí výměny, kterou nechcete: úspora se přepočítá hned, suroviny a postup po klepnutí na „Přepočítat recept“ (počítá se do denního stropu AI).
+- „Malá změna, velká proměna“: kolik by úspora udělala za rok, když jídlo uvaříte 1×, 2×, 3× nebo 5× týdně.
 - Volba počtu porcí s přepočtem surovin, suroviny jedním klikem do nákupního seznamu, uložení do Mých receptů.
 - Historie: posledních 30 odlehčení se pamatuje samo, i neuložená.
 - Sdílení receptu jako textu; příjemce nepotřebuje účet.
-- Navíc (v menu Další): rychlovka ze spíže, spíž a vaření krok po kroku nahlas.
+- Navíc: v záložce Vaření rychlovka ze spíže a spíž, u každého receptu vaření krok po kroku nahlas.
 
 **Co zatím chybí**
 - Kalorie a živiny jsou odhady AI, vlastní nutriční databáze zatím chybí.
@@ -93,7 +94,8 @@ Appka se teprve zkouší. Může být chvíli nedostupná a data můžeme kdykol
 
 ## Struktura
 
-- `app/` – stránky (`odlehci` = hlavní, `kucharka` = Moje recepty, `nakup`, `dalsi`, `spiz`, `co-uvarim`, `varit/[id]`, `ucet`, `udaje` = zpracování údajů, `prehled` = počty pro provozovatele), server actions `app/actions.ts` (veškerá práce s daty, vždy jen data přihlášeného uživatele), `app/api/llm/*` (volání Claude), `app/api/health`
+- `app/` – stránky (`odlehci` = hlavní, `kucharka` = Moje recepty, `nakup`, `co-uvarim` a `spiz` = záložka Vaření, `varit/[id]`, `ucet`, `udaje` = zpracování údajů, `prehled` = počty pro provozovatele), server actions `app/actions.ts` (veškerá práce s daty, vždy jen data přihlášeného uživatele), `app/api/llm/*` (volání Claude), `app/api/health`
+- `app/globals.css` – barvy, písma a společné třídy vzhledu; `components/` – společné prvky (navigace, spodní akční lišta, pruh kalorií, ikony); `docs/design/` – předloha vzhledu
 - `lib/llm/` – prompty, zod schémata, streamování (`anthropic.ts` na serveru, `client.ts` v prohlížeči), `normalize.ts`
 - `lib/recipe-page.ts` – načtení receptu z odkazu (kontrola adresy, schema.org JSON-LD, jinak text stránky); `lib/image-resize.ts` – zmenšení fotky v prohlížeči; `lib/impact.ts` – úspora v procentech, orientační kg za rok, souhrn úspor
 - `hooks/` – hlas (`useSpeech`), časovač, Wake Lock

@@ -3,6 +3,7 @@
 Návrh nového vzhledu a UX appky Nutrimation. Zadání pro implementaci je v issue „Redesign appky“.
 
 - `NN-*.png` – obrázky obrazovek. Mobilní obrazovky jsou kreslené na šířku 390 px, `05-web.png` na 1280 px (obrázek je zmenšený). `02-vysledek.png` je také zmenšený; přesné hodnoty jsou v HTML.
+- `hotovo/*.png` – snímky hotové appky (ukázkový účet, 390 px, `05-web.png` 1280 px).
 - `src/*.dc.html` – zdroj návrhu. **Není to kód appky a nespouští se.** Slouží jako přesná předloha: barvy, velikosti, mezery, zaoblení, texty a ikony (inline SVG) jsou v atributech `style` a v obsahu značek.
 
 Jak číst `src/*.dc.html`:
