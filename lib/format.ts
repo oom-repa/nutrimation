@@ -17,7 +17,7 @@ export function formatIngredient(i: Ingredient): string {
 export function formatDuration(sec: number): string {
   const m = Math.floor(sec / 60);
   const s = sec % 60;
-  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  return `${m}:${String(s).padStart(2, "0")}`;
 }
 
 export function humanDuration(sec: number): string {
@@ -33,15 +33,19 @@ export function plural(n: number, one: string, few: string, many: string) {
   return many;
 }
 
-export const sourceLabel: Record<string, string> = {
-  generated: "Ze spíže",
-  lightened: "Odlehčený",
-  manual: "Vlastní",
-};
-
 /** „1 porce“, „3 porce“, „6 porcí“. */
 export function porce(n: number): string {
   return `${n} ${n >= 5 || n === 0 ? "porcí" : "porce"}`;
+}
+
+/** Řádek pod názvem: „30 min · 4 porce · 665 kcal“. */
+export function recipeFacts(r: { time_min: number | null; servings: number; kcal: number | null }): string {
+  return [r.time_min ? `${r.time_min} min` : null, porce(r.servings), r.kcal ? `${r.kcal} kcal` : null].filter(Boolean).join(" · ");
+}
+
+/** Název bez přípony „(odlehčený)“; že je recept odlehčený, ukazuje pruh kalorií. */
+export function recipeTitle(r: Pick<Recipe, "title" | "lightening">): string {
+  return r.lightening ? r.title.replace(/ \(odlehčený\)$/, "") : r.title;
 }
 
 /** Uložený recept jako text pro „Odlehčit“ (název, porce, suroviny, postup). */

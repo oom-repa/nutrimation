@@ -42,15 +42,27 @@ Pravidla:
 - Když počet porcí není uvedený, počítej se 4.
 - Pokud podklad není recept ani název jídla, nastav is_recipe na false a ostatní pole vyplň prázdně (prázdný název, nuly, prázdné seznamy).
 - Zachovej charakter jídla a postup; měň jen suroviny a techniku za lehčí varianty (30% šlehačka → 12% smetana nebo smetana s jogurtem, máslo → menší množství nebo jogurt, smažení → pečení nebo horkovzdušná fritéza, cukr → méně cukru nebo ovoce, majonéza → řecký jogurt, bílá mouka → celozrnná, tučné maso → libové apod.). Používej suroviny běžně dostupné v českých obchodech.
-- Pro každou náhradu uveď odhad ušetřených kcal na porci a jednu větu o dopadu na chuť a konzistenci.
+- Pro každou náhradu uveď odhad ušetřených kcal na porci, jednu větu o dopadu na chuť a konzistenci a taste_impact (same = chuť skoro stejná, slight = trochu jiná, notable = znatelně jiná). Buď upřímná, notable použij vždy, když to strávník pozná.
+- U surovin odlehčené verze vyplň replaces u každé, která se proti původní verzi změnila: krátce původní surovina („máslo“), nebo jen to, co se liší („30%“, „100 g“), u nově přidané suroviny „nově“. U nezměněných surovin null.
+- Součet kcal_saved_per_serving všech náhrad má odpovídat total_kcal_saved_per_serving.
+- Když zadání vyjmenuje suroviny nebo techniky, které mají zůstat, nech je přesně jako v původní verzi a do náhrad je nedávej.
 - Pokud některou surovinu není rozumné měnit, nech ji a do tabulky náhrad ji nedávej.
 - total_kcal_saved_per_serving = rozdíl kcal na porci mezi původní a odlehčenou verzí.
 - U obou verzí odhadni bílkoviny, tuky a sacharidy na porci.
 - Kroky odlehčené verze piš krátce (jeden úkon = jeden krok), česky, vhodné pro čtení nahlas a bez množství surovin (počet porcí jde měnit); když krok obsahuje dobu, vyplň timer_seconds.
 - Názvy surovin v 1. pádě malými písmeny. Odpovídej pouze česky. Kalorie a živiny jsou hrubé odhady.`;
 
+type LightenPromptInput = { recipe_text?: string; page_text?: string; url?: string; image?: unknown; keep_original?: string[] };
+
 /** Textová část zadání; fotka se k ní přidává jako obrázek (app/api/llm/lighten). */
-export function lightenUserPrompt(req: { recipe_text?: string; page_text?: string; url?: string; image?: unknown }): string {
+export function lightenUserPrompt(req: LightenPromptInput): string {
+  const keep = req.keep_original?.length
+    ? `\n\nTohle nech přesně jako v původním receptu a nenahrazuj:\n${req.keep_original.map((k) => `- ${k}`).join("\n")}`
+    : "";
+  return lightenSource(req) + keep;
+}
+
+function lightenSource(req: LightenPromptInput): string {
   if (req.image) return "Recept k odlehčení je na přiložené fotce.";
   if (req.page_text) return `Recept k odlehčení ze stránky ${req.url ?? ""}:\n\n${req.page_text}`;
   return `Recept nebo název jídla k odlehčení:\n\n${req.recipe_text ?? ""}`;

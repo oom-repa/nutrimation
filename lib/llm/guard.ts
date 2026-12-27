@@ -2,7 +2,7 @@ import { AiLimitError, reserveAiCall } from "@/lib/ai-limit";
 import type { AppUser } from "@/lib/account";
 import { currentUser } from "@/lib/auth";
 
-export const UNVERIFIED_MESSAGE = "Nejdřív prosím potvrďte svůj e-mail. Odkaz pošleme znovu v menu Další → Účet.";
+export const UNVERIFIED_MESSAGE = "Nejdřív prosím potvrďte svůj e-mail. Odkaz pošleme znovu na stránce Účet (ikona vpravo nahoře v Receptech).";
 
 /** AI jen pro přihlášené s potvrzeným e-mailem; vrací uživatele, nebo odpověď s chybou. */
 export async function requireAiUser(): Promise<AppUser | Response> {

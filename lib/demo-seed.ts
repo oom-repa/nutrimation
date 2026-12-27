@@ -14,9 +14,9 @@ export type DemoRecipe = {
   kcal: number;
   source: RecipeSource;
   favorite: boolean;
-  ingredients: [name: string, amount: number | null, unit: string | null][];
+  ingredients: [name: string, amount: number | null, unit: string | null, replaces?: string][];
   steps: [text: string, timerSeconds: number | null][];
-  /** Jen u odlehčených receptů (hlavní funkce Nutrimation). */
+  /** Jen u odlehčených receptů (hlavní funkce Nutrimation); co která surovina nahradila, je v `ingredients`. */
   lightening?: Lightening;
 };
 
@@ -32,13 +32,13 @@ export const DEMO_RECIPES: DemoRecipe[] = [
     favorite: true,
     ingredients: [
       ["kuřecí prsa", 500, "g"],
-      ["celozrnné penne", 400, "g"],
-      ["smetana na vaření 12%", 250, "ml"],
-      ["olivový olej", 1, "lžíce"],
-      ["parmazán", 50, "g"],
+      ["penne", 400, "g"],
+      ["smetana na vaření 12%", 250, "ml", "30%"],
+      ["olivový olej", 1, "lžíce", "máslo"],
+      ["parmazán", 50, "g", "100 g"],
       ["česnek", 2, "stroužky"],
-      ["žampiony", 300, "g"],
-      ["petržel", 1, "hrst"],
+      ["žampiony", 200, "g"],
+      ["petržel", 1, "hrst", "nově"],
     ],
     steps: [
       ["Těstoviny uvařte podle návodu, asi 10 minut.", 600],
@@ -61,9 +61,9 @@ export const DEMO_RECIPES: DemoRecipe[] = [
         { name: "žampiony", amount: 200, unit: "g" },
       ],
       substitutions: [
-        { original: "250 ml 30% smetany", replacement: "250 ml 12% smetany", kcal_saved_per_serving: 110, note: "Omáčka je řidší, krátkým provařením zhoustne." },
-        { original: "50 g másla", replacement: "1 lžíce olivového oleje", kcal_saved_per_serving: 65, note: "Méně máslové chuti, česnek a žampiony ji vynahradí." },
-        { original: "100 g parmazánu", replacement: "50 g parmazánu a petržel", kcal_saved_per_serving: 50, note: "Pořád sýrové, bylinky dodají svěžest." },
+        { original: "30% smetana ke šlehání", replacement: "12% smetana na vaření", kcal_saved_per_serving: 110, note: "Omáčka je řidší, krátkým provařením zhoustne.", taste_impact: "same" },
+        { original: "50 g másla", replacement: "1 lžíce olivového oleje", kcal_saved_per_serving: 65, note: "Méně máslové chuti, česnek a žampiony ji vynahradí.", taste_impact: "slight" },
+        { original: "100 g parmazánu", replacement: "50 g parmazánu a petržel", kcal_saved_per_serving: 50, note: "Pořád sýrové, bylinky dodají svěžest.", taste_impact: "same" },
       ],
       total_kcal_saved_per_serving: 225,
       original_nutrition: { protein_g: 52, fat_g: 40, carbs_g: 78 },
@@ -84,10 +84,10 @@ export const DEMO_RECIPES: DemoRecipe[] = [
     ingredients: [
       ["kuřecí prsa", 600, "g"],
       ["vejce", 2, "ks"],
-      ["celozrnná strouhanka", 80, "g"],
+      ["celozrnná strouhanka", 80, "g", "120 g"],
       ["hladká mouka", 2, "lžíce"],
-      ["olej ve spreji", 1, "lžička"],
-      ["bramborový salát s jogurtem", 600, "g"],
+      ["olej ve spreji", 1, "lžička", "300 ml"],
+      ["bramborový salát s jogurtem", 600, "g", "s majonézou"],
     ],
     steps: [
       ["Troubu předehřejte na 220 °C.", null],
@@ -107,8 +107,8 @@ export const DEMO_RECIPES: DemoRecipe[] = [
         { name: "bramborový salát s majonézou", amount: 600, unit: "g" },
       ],
       substitutions: [
-        { original: "smažení v oleji", replacement: "pečení v troubě se sprejem oleje", kcal_saved_per_serving: 150, note: "Obal je křupavý, jen méně mastný." },
-        { original: "majonéza v salátu", replacement: "bílý jogurt s hořčicí", kcal_saved_per_serving: 90, note: "Salát je svěžejší a lehce kyselejší." },
+        { original: "smažení v oleji", replacement: "pečení v troubě se sprejem oleje", kcal_saved_per_serving: 150, note: "Obal je křupavý, jen méně mastný.", taste_impact: "slight" },
+        { original: "majonéza v salátu", replacement: "bílý jogurt s hořčicí", kcal_saved_per_serving: 90, note: "Salát je svěžejší a lehce kyselejší.", taste_impact: "slight" },
       ],
       total_kcal_saved_per_serving: 240,
       original_nutrition: { protein_g: 45, fat_g: 38, carbs_g: 42 },
@@ -215,7 +215,7 @@ function historyOf(r: DemoRecipe & { lightening: Lightening }): DemoHistory {
         nutrition: l.original_nutrition ?? noNutrition,
       },
       lightened: {
-        ingredients: r.ingredients.map(([name, amount, unit]) => ({ name, amount, unit })),
+        ingredients: r.ingredients.map(([name, amount, unit, replaces]) => ({ name, amount, unit, replaces: replaces ?? null })),
         steps: r.steps.map(([text, timer_seconds]) => ({ text, timer_seconds })),
         kcal_per_serving: r.kcal,
         nutrition: l.lightened_nutrition ?? noNutrition,
@@ -253,10 +253,10 @@ export const DEMO_HISTORY: DemoHistory[] = [
       },
       lightened: {
         ingredients: [
-          { name: "hovězí kližka", amount: 700, unit: "g" },
-          { name: "cibule", amount: 5, unit: "ks" },
-          { name: "olej", amount: 2, unit: "lžíce" },
-          { name: "mrkev", amount: 2, unit: "ks" },
+          { name: "hovězí kližka", amount: 700, unit: "g", replaces: "800 g" },
+          { name: "cibule", amount: 5, unit: "ks", replaces: "4 ks" },
+          { name: "olej", amount: 2, unit: "lžíce", replaces: "sádlo" },
+          { name: "mrkev", amount: 2, unit: "ks", replaces: "hladká mouka" },
           { name: "mletá paprika", amount: 2, unit: "lžíce" },
         ],
         steps: [
@@ -269,9 +269,9 @@ export const DEMO_HISTORY: DemoHistory[] = [
         nutrition: { protein_g: 40, fat_g: 22, carbs_g: 16 },
       },
       substitutions: [
-        { original: "80 g sádla", replacement: "2 lžíce oleje", kcal_saved_per_serving: 120, note: "Méně výrazná chuť sádla, základ drží orestovaná cibule." },
-        { original: "3 lžíce hladké mouky", replacement: "rozmixovaná cibule a mrkev", kcal_saved_per_serving: 20, note: "Omáčka je hustá a lehce nasládlá." },
-        { original: "800 g kližky", replacement: "700 g kližky", kcal_saved_per_serving: 50, note: "Porce masa zůstává vydatná." },
+        { original: "80 g sádla", replacement: "2 lžíce oleje", kcal_saved_per_serving: 120, note: "Méně výrazná chuť sádla, základ drží orestovaná cibule.", taste_impact: "slight" },
+        { original: "800 g kližky", replacement: "700 g kližky", kcal_saved_per_serving: 50, note: "Porce masa zůstává vydatná.", taste_impact: "same" },
+        { original: "3 lžíce hladké mouky", replacement: "rozmixovaná cibule a mrkev", kcal_saved_per_serving: 20, note: "Omáčka je hustá a lehce nasládlá.", taste_impact: "slight" },
       ],
       total_kcal_saved_per_serving: 190,
     },
@@ -301,11 +301,11 @@ export const DEMO_HISTORY: DemoHistory[] = [
       },
       lightened: {
         ingredients: [
-          { name: "celozrnná mouka", amount: 220, unit: "g" },
-          { name: "polotučné mléko", amount: 500, unit: "ml" },
+          { name: "celozrnná mouka", amount: 220, unit: "g", replaces: "hladká mouka" },
+          { name: "polotučné mléko", amount: 500, unit: "ml", replaces: "plnotučné" },
           { name: "vejce", amount: 2, unit: "ks" },
-          { name: "olej", amount: 1, unit: "lžíce" },
-          { name: "jahody", amount: 300, unit: "g" },
+          { name: "olej", amount: 1, unit: "lžíce", replaces: "60 ml" },
+          { name: "jahody", amount: 300, unit: "g", replaces: "marmeláda" },
         ],
         steps: [
           { text: "Z mouky, mléka a vajec vyšlehejte hladké těsto a nechte ho 10 minut odpočinout.", timer_seconds: 600 },
@@ -316,9 +316,9 @@ export const DEMO_HISTORY: DemoHistory[] = [
         nutrition: { protein_g: 15, fat_g: 10, carbs_g: 55 },
       },
       substitutions: [
-        { original: "200 g marmelády", replacement: "300 g jahod", kcal_saved_per_serving: 100, note: "Svěžejší a méně sladké." },
-        { original: "60 ml oleje", replacement: "1 lžíce oleje na vytření pánve", kcal_saved_per_serving: 90, note: "Na nepřilnavé pánvi rozdíl nepoznáte." },
-        { original: "250 g hladké mouky a plnotučné mléko", replacement: "220 g celozrnné mouky a polotučné mléko", kcal_saved_per_serving: 30, note: "Lehce oříšková chuť." },
+        { original: "200 g marmelády", replacement: "300 g jahod", kcal_saved_per_serving: 100, note: "Svěžejší a méně sladké.", taste_impact: "notable" },
+        { original: "60 ml oleje", replacement: "1 lžíce oleje na vytření pánve", kcal_saved_per_serving: 90, note: "Na nepřilnavé pánvi rozdíl nepoznáte.", taste_impact: "same" },
+        { original: "hladká mouka a plnotučné mléko", replacement: "celozrnná mouka a polotučné mléko", kcal_saved_per_serving: 30, note: "Lehce oříšková chuť.", taste_impact: "slight" },
       ],
       total_kcal_saved_per_serving: 220,
     },

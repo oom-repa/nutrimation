@@ -63,6 +63,7 @@ export const LightenRequestSchema = z
         data: z.string().min(100).max(4_000_000).describe("base64 bez prefixu data:"),
       })
       .optional(),
+    keep_original: z.array(z.string().trim().min(1).max(1000)).max(50).optional().describe("Výměny, které uživatel vypnul"),
   })
   .refine((r) => [r.recipe_text, r.url, r.image].filter(Boolean).length === 1, "Pošlete text, odkaz, nebo fotku.");
 export type LightenRequest = z.infer<typeof LightenRequestSchema>;
@@ -79,34 +80,60 @@ const NutritionSchema = z.object({
   carbs_g: z.number().describe("Sacharidy v g na porci (odhad)"),
 });
 
-export const LightenResponseSchema = z.object({
-  is_recipe: z.boolean().describe("false, pokud vstup neobsahuje žádný recept (pak ostatní pole vyplň prázdně)"),
-  original_estimated: z
-    .boolean()
-    .describe("true = podklad byl jen název nebo fotka jídla a původní recept je odhad běžné receptury; false = suroviny jsou z podkladu"),
-  original_title: z.string().describe("Název původního receptu přesně podle podkladu; když chybí, odvoď ho"),
-  title: z.string().describe("Název odlehčené verze"),
-  servings: z.number().describe("Počet porcí (odhadni, pokud není uvedeno)"),
-  time_min: z.number().nullable(),
-  original: z.object({
-    ingredients: z.array(PlainIngredientSchema),
-    kcal_per_serving: z.number().describe("Odhad kcal/porci původní verze"),
-    nutrition: NutritionSchema,
-  }),
-  lightened: z.object({
-    ingredients: z.array(PlainIngredientSchema),
-    steps: z.array(LlmStepSchema).describe("Kroky odlehčené verze (týž postup, upravený pro náhrady)"),
-    kcal_per_serving: z.number().describe("Odhad kcal/porci odlehčené verze"),
-    nutrition: NutritionSchema,
-  }),
-  substitutions: z.array(
-    z.object({
-      original: z.string().describe("Původní surovina vč. množství, např. '200 ml 30% šlehačka'"),
-      replacement: z.string().describe("Náhrada, např. '200 ml 12% smetana'"),
-      kcal_saved_per_serving: z.number().describe("Ušetřené kcal na porci (odhad)"),
-      note: z.string().describe("Dopad na chuť/konzistenci, jedna věta"),
+/** Jak moc náhrada změní chuť: skoro stejná / trochu jiná / znatelně jiná. */
+export const TasteImpactSchema = z.enum(["same", "slight", "notable"]);
+export type TasteImpact = z.infer<typeof TasteImpactSchema>;
+
+const swap = {
+  original: z.string().describe("Původní surovina vč. množství, např. '200 ml 30% šlehačka'"),
+  replacement: z.string().describe("Náhrada, např. '200 ml 12% smetana'"),
+  kcal_saved_per_serving: z.number().describe("Ušetřené kcal na porci (odhad)"),
+  note: z.string().describe("Dopad na chuť/konzistenci, jedna věta"),
+};
+
+function lightenSchema<I extends z.ZodType, S extends z.ZodType>(lightenedIngredient: I, substitution: S) {
+  return z.object({
+    is_recipe: z.boolean().describe("false, pokud vstup neobsahuje žádný recept (pak ostatní pole vyplň prázdně)"),
+    original_estimated: z
+      .boolean()
+      .describe("true = podklad byl jen název nebo fotka jídla a původní recept je odhad běžné receptury; false = suroviny jsou z podkladu"),
+    original_title: z.string().describe("Název původního receptu přesně podle podkladu; když chybí, odvoď ho"),
+    title: z.string().describe("Název odlehčené verze"),
+    servings: z.number().describe("Počet porcí (odhadni, pokud není uvedeno)"),
+    time_min: z.number().nullable(),
+    original: z.object({
+      ingredients: z.array(PlainIngredientSchema),
+      kcal_per_serving: z.number().describe("Odhad kcal/porci původní verze"),
+      nutrition: NutritionSchema,
     }),
-  ),
-  total_kcal_saved_per_serving: z.number(),
-});
-export type LightenResponse = z.infer<typeof LightenResponseSchema>;
+    lightened: z.object({
+      ingredients: z.array(lightenedIngredient),
+      steps: z.array(LlmStepSchema).describe("Kroky odlehčené verze (týž postup, upravený pro náhrady)"),
+      kcal_per_serving: z.number().describe("Odhad kcal/porci odlehčené verze"),
+      nutrition: NutritionSchema,
+    }),
+    substitutions: z.array(substitution),
+    total_kcal_saved_per_serving: z.number(),
+  });
+}
+
+/** Co má vrátit model. */
+export const LightenResponseSchema = lightenSchema(
+  PlainIngredientSchema.extend({
+    replaces: z
+      .string()
+      .nullable()
+      .describe("Co surovina nahradila, krátce: původní surovina nebo množství ('máslo', '30%', '100 g'), u přidané suroviny 'nově'; null = beze změny"),
+  }),
+  z.object({
+    ...swap,
+    taste_impact: TasteImpactSchema.describe("same = chuť skoro stejná, slight = trochu jiná, notable = znatelně jiná"),
+  }),
+);
+
+/** S čím pracuje appka a historie: starší záznamy dopad na chuť ani označení vyměněných surovin nemají. */
+export const LightenResultSchema = lightenSchema(
+  PlainIngredientSchema.extend({ replaces: z.string().nullish() }),
+  z.object({ ...swap, taste_impact: TasteImpactSchema.optional() }),
+);
+export type LightenResult = z.infer<typeof LightenResultSchema>;

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { TasteImpactSchema } from "./llm/schemas.ts";
 
 // Kontrola vstupů server actions (app/actions.ts): tvar, délky a počty. Stropy jsou schválně vysoké,
 // běžný recept na ně nenarazí. Testy v tests/input-schemas.test.ts.
@@ -31,7 +32,7 @@ export const LighteningSchema = z
     original_kcal_per_serving: z.number().nullable(),
     original_ingredients: z.array(LooseIngredient).max(200),
     substitutions: z
-      .array(z.object({ original: text(1000), replacement: text(1000), kcal_saved_per_serving: z.number(), note: text(2000) }))
+      .array(z.object({ original: text(1000), replacement: text(1000), kcal_saved_per_serving: z.number(), note: text(2000), taste_impact: TasteImpactSchema.optional() }))
       .max(100),
     total_kcal_saved_per_serving: z.number(),
     original_nutrition: Nutrition.nullish(),
@@ -40,6 +41,7 @@ export const LighteningSchema = z
     source_url: z.string().max(2000).nullish(),
     original_estimated: z.boolean().optional(),
     base_servings: z.number().min(0).max(1000).optional(),
+    replaces: z.array(text(300).nullable()).max(100).optional(),
   })
   .refine((l) => JSON.stringify(l).length <= MAX_LIGHTENING_JSON, "Příliš dlouhý recept.");
 

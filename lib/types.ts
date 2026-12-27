@@ -1,3 +1,5 @@
+import type { TasteImpact } from "./llm/schemas.ts";
+
 export type RecipeSource = "generated" | "lightened" | "manual";
 
 export type Ingredient = {
@@ -16,6 +18,8 @@ export type Substitution = {
   replacement: string;
   kcal_saved_per_serving: number;
   note: string;
+  /** Starší záznamy ho nemají. */
+  taste_impact?: TasteImpact;
 };
 
 /** Metadata odlehčeného receptu (uloženo v recipes.lightening jsonb). */
@@ -35,6 +39,8 @@ export type Lightening = {
   original_estimated?: boolean;
   /** Pro kolik porcí platí množství zmíněná v postupu a náhradách (recept mohl být uložen s jiným počtem). */
   base_servings?: number;
+  /** Co nahradila surovina na stejné pozici v receptu (null = beze změny); starší záznamy ho nemají. */
+  replaces?: (string | null)[];
 };
 
 export type Nutrition = { protein_g: number; fat_g: number; carbs_g: number };
