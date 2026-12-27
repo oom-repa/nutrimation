@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Moje recepty</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#17694D}a:hover{color:#0F4C37}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: #F4F6F2; color: #14243D; font-family: Figtree, 'Segoe UI', system-ui, sans-serif">
+<div style="padding: 16px 20px 0; display: flex; flex-direction: column; gap: 12px">
+
+<div style="display: flex; align-items: center; justify-content: space-between; height: 44px">
+<h1 style="margin: 0; font-family: 'Bricolage Grotesque', Figtree, sans-serif; font-weight: 800; font-size: 28px; letter-spacing: -0.02em">Moje recepty</h1>
+<div style="display: flex; align-items: center; gap: 4px">
+<a href="#" aria-label="Účet" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #14243D">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1-4 4-6 8-6s7 2 8 6"></path></svg>
+</a>
+<a href="#" style="height: 44px; padding: 0 14px; border-radius: 12px; background: #FFFFFF; border: 1px solid #DDE4DC; color: #14243D; font-size: 14px; font-weight: 700; text-decoration: none; display: flex; align-items: center; gap: 6px">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+Nový</a>
+</div>
+</div>
+
+<div style="background: #14243D; color: #FFFFFF; border-radius: 18px; padding: 14px 16px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-family: 'Bricolage Grotesque', Figtree, sans-serif; font-weight: 700; font-size: 24px; line-height: 1.1">2</span>
+<span style="font-size: 12px; font-weight: 600; color: #B9C6D8">odlehčené recepty</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-family: 'Bricolage Grotesque', Figtree, sans-serif; font-weight: 700; font-size: 24px; line-height: 1.1; color: #F7B77E">−233</span>
+<span style="font-size: 12px; font-weight: 600; color: #B9C6D8">kcal průměrně</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-family: 'Bricolage Grotesque', Figtree, sans-serif; font-weight: 700; font-size: 24px; line-height: 1.1; color: #F7B77E">−240</span>
+<span style="font-size: 12px; font-weight: 600; color: #B9C6D8">kcal nejvíc</span>
+</div>
+</div>
+
+<label style="display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 14px; background: #FFFFFF; border: 1px solid #DDE4DC; border-radius: 14px">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#586579" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4 4"></path></svg>
+<input type="search" aria-label="Hledat" placeholder="Hledat recept nebo surovinu" style="border: 0; outline: 0; flex-grow: 1; min-width: 0; font-family: inherit; font-size: 16px; background: transparent; color: #14243D">
+</label>
+
+<div role="group" aria-label="Filtr" style="display: flex; gap: 8px">
+<button type="button" aria-pressed="true" style="height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid #14243D; background: #14243D; color: #FFFFFF; font-size: 14px; font-weight: 600">Vše · 5</button>
+<button type="button" aria-pressed="false" style="height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid #DDE4DC; background: #FFFFFF; color: #14243D; font-size: 14px; font-weight: 600">Odlehčené · 2</button>
+<button type="button" aria-pressed="false" style="height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid #DDE4DC; background: #FFFFFF; color: #14243D; font-size: 14px; font-weight: 600">Oblíbené · 1</button>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{recipes}}" as="r" hint-placeholder-count="4">
+<div style="background: #FFFFFF; border: 1px solid #DDE4DC; border-radius: 18px; padding: 14px 14px 14px 16px; display: flex; align-items: center; gap: 12px">
+<a href="{{r.href}}" style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; text-decoration: none; color: #14243D">
+<span style="font-size: 16px; font-weight: 700; line-height: 1.25">{{r.title}}</span>
+<span style="font-size: 13px; color: #586579">{{r.meta}}</span>
+<sc-if value="{{r.light}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; align-items: center; gap: 8px">
+<div aria-hidden="true" style="flex-grow: 1; display: flex; height: 8px; border-radius: 999px; overflow: hidden; background: #F2A35E">
+<div style="width: {{r.bar}}; background: #17694D"></div>
+</div>
+<span style="font-size: 13px; font-weight: 700; color: #17694D; white-space: nowrap">−{{r.saved}} kcal</span>
+</div>
+</sc-if>
+<sc-if value="{{r.plain}}" hint-placeholder-val="{{ false }}">
+<span style="font-size: 13px; font-weight: 700; color: #7A4210">Ještě neodlehčeno · odlehčit</span>
+</sc-if>
+</a>
+<a href="Vareni.dc.html" style="flex-shrink: 0; height: 44px; padding: 0 16px; border-radius: 12px; background: #E3F1E8; color: #0F4C37; font-size: 14px; font-weight: 700; text-decoration: none; display: flex; align-items: center">Vařit</a>
+</div>
+</sc-for>
+</div>
+</div>
+
+<nav aria-label="Hlavní navigace" style="position: absolute; left: 0; right: 0; bottom: 0; height: 72px; background: #FFFFFF; border-top: 1px solid #DDE4DC; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: center">
+<a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: #586579; text-decoration: none">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4C10 4 5 9 5 16v4"></path><path d="M5 16c7 0 12-3 15-12"></path><path d="M9 12h5"></path></svg>
+Odlehčit</a>
+<a href="Recepty.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: #17694D; text-decoration: none">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"></path><path d="M9 9h6"></path></svg>
+Recepty</a>
+<a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: #586579; text-decoration: none">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h3l2 11h10l2-8H7"></path><circle cx="10" cy="20" r="1"></circle><circle cx="17" cy="20" r="1"></circle></svg>
+Nákup</a>
+<a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: #586579; text-decoration: none">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v8M5 3v5a3 3 0 0 0 6 0V3M8 11v10M17 3c-2 2-3 5-3 8h3v10"></path></svg>
+Vaření</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const light = (title, meta, was, now) => ({ title, meta, light: true, plain: false, saved: was - now, bar: Math.round((now / was) * 100) + '%', href: 'Vysledek.dc.html' });
+    const plain = (title, meta) => ({ title, meta, light: false, plain: true, href: 'Main.dc.html' });
+    return {
+      recipes: [
+        light('Smetanové kuřecí penne', '30 min · 4 porce · 665 kcal', 890, 665),
+        light('Kuřecí řízek z trouby', '40 min · 4 porce · 410 kcal', 650, 410),
+        plain('Bramboráky podle babičky', '45 min · 4 porce · 480 kcal'),
+        plain('Ovesná kaše s jablkem a skořicí', '10 min · 1 porce · 360 kcal')
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

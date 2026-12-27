@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Spíž</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#17694D}a:hover{color:#0F4C37}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: #F4F6F2; color: #14243D; font-family: Figtree, 'Segoe UI', system-ui, sans-serif">
+<div style="padding: 16px 20px 0; display: flex; flex-direction: column; gap: 16px">
+<div role="navigation" aria-label="Vaření" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 14px; background: #E4E9E2"><a href="Rychlovka.dc.html" style="height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 15px; text-decoration: none; color: #47566B; font-weight: 600">Rychlovka</a><a href="Spiz.dc.html" aria-current="page" style="height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 15px; text-decoration: none; background: #FFFFFF; color: #14243D; box-shadow: 0 1px 3px rgba(20,36,61,0.18); font-weight: 700">Spíž</a></div>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h1 style="margin: 0; font-family: 'Bricolage Grotesque', Figtree, sans-serif; font-weight: 800; font-size: 28px; letter-spacing: -0.02em; line-height: 1.1">Spíž</h1>
+<span style="font-size: 14px; color: #586579">6 surovin · z nich navrhneme, co uvařit</span>
+</div>
+<div style="display: flex; gap: 8px">
+<label style="flex-grow: 1; display: flex; align-items: center; height: 52px; padding: 0 14px; background: #FFFFFF; border: 1px solid #DDE4DC; border-radius: 14px">
+<input type="text" aria-label="Přidat surovinu" placeholder="Přidat surovinu" style="border: 0; outline: 0; width: 100%; font-family: inherit; font-size: 16px; background: transparent; color: #14243D">
+</label>
+<button type="button" aria-label="Přidat" style="width: 52px; height: 52px; border-radius: 14px; border: 0; background: #17694D; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px"><h2 style="margin: 0; font-size: 13px; font-weight: 700; color: #586579; letter-spacing: 0.04em; text-transform: uppercase">Zelenina</h2><div style="display: flex; flex-wrap: wrap; gap: 8px"><span style="display: inline-flex; align-items: center; gap: 2px; height: 44px; padding: 0 4px 0 14px; border-radius: 999px; border: 1px solid #DDE4DC; background: #FFFFFF; font-size: 15px; font-weight: 600">brambory<button type="button" aria-label="Odebrat brambory" style="width: 36px; height: 44px; border: 0; background: transparent; color: #586579; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></span><span style="display: inline-flex; align-items: center; gap: 2px; height: 44px; padding: 0 4px 0 14px; border-radius: 999px; border: 1px solid #DDE4DC; background: #FFFFFF; font-size: 15px; font-weight: 600">mrkev<button type="button" aria-label="Odebrat mrkev" style="width: 36px; height: 44px; border: 0; background: transparent; color: #586579; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></span><span style="display: inline-flex; align-items: center; gap: 2px; height: 44px; padding: 0 4px 0 14px; border-radius: 999px; border: 1px solid #DDE4DC; background: #FFFFFF; font-size: 15px; font-weight: 600">cibule<button type="button" aria-label="Odebrat cibule" style="width: 36px; height: 44px; border: 0; background: transparent; color: #586579; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></span></div></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><h2 style="margin: 0; font-size: 13px; font-weight: 700; color: #586579; letter-spacing: 0.04em; text-transform: uppercase">Maso</h2><div style="display: flex; flex-wrap: wrap; gap: 8px"><span style="display: inline-flex; align-items: center; gap: 2px; height: 44px; padding: 0 4px 0 14px; border-radius: 999px; border: 1px solid #DDE4DC; background: #FFFFFF; font-size: 15px; font-weight: 600">kuřecí stehna<button type="button" aria-label="Odebrat kuřecí stehna" style="width: 36px; height: 44px; border: 0; background: transparent; color: #586579; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></span></div></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><h2 style="margin: 0; font-size: 13px; font-weight: 700; color: #586579; letter-spacing: 0.04em; text-transform: uppercase">Mléčné a vejce</h2><div style="display: flex; flex-wrap: wrap; gap: 8px"><span style="display: inline-flex; align-items: center; gap: 2px; height: 44px; padding: 0 4px 0 14px; border-radius: 999px; border: 1px solid #DDE4DC; background: #FFFFFF; font-size: 15px; font-weight: 600">vejce<button type="button" aria-label="Odebrat vejce" style="width: 36px; height: 44px; border: 0; background: transparent; color: #586579; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></span><span style="display: inline-flex; align-items: center; gap: 2px; height: 44px; padding: 0 4px 0 14px; border-radius: 999px; border: 1px solid #DDE4DC; background: #FFFFFF; font-size: 15px; font-weight: 600">mléko<button type="button" aria-label="Odebrat mléko" style="width: 36px; height: 44px; border: 0; background: transparent; color: #586579; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></span></div></div>
+<div style="background: #FFFFFF; border: 1px solid #DDE4DC; border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 16px; font-weight: 700">Základní potraviny</span>
+<span style="font-size: 13px; color: #586579">Počítáme s nimi vždy, nemusíte je zadávat.</span>
+</div>
+<button type="button" style="height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid #DDE4DC; background: #FFFFFF; color: #14243D; font-size: 14px; font-weight: 700">Upravit</button>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px"><span style="height: 34px; padding: 0 12px; border-radius: 999px; background: #E3F1E8; color: #0F4C37; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center">sůl</span><span style="height: 34px; padding: 0 12px; border-radius: 999px; background: #E3F1E8; color: #0F4C37; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center">pepř</span><span style="height: 34px; padding: 0 12px; border-radius: 999px; background: #E3F1E8; color: #0F4C37; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center">cukr</span><span style="height: 34px; padding: 0 12px; border-radius: 999px; background: #E3F1E8; color: #0F4C37; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center">voda</span><span style="height: 34px; padding: 0 12px; border-radius: 999px; background: #E3F1E8; color: #0F4C37; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center">olej</span><span style="height: 34px; padding: 0 12px; border-radius: 999px; background: #E3F1E8; color: #0F4C37; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center">ocet</span><span style="height: 34px; padding: 0 12px; border-radius: 999px; background: #E3F1E8; color: #0F4C37; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center">hladká mouka</span><span style="height: 34px; padding: 0 12px; border-radius: 999px; background: #E3F1E8; color: #0F4C37; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center">mletá paprika</span><span style="height: 34px; padding: 0 12px; border-radius: 999px; background: #E3F1E8; color: #0F4C37; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center">kmín</span><span style="height: 34px; padding: 0 12px; border-radius: 999px; background: #E3F1E8; color: #0F4C37; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center">sušené oregano</span></div>
+</div>
+</div>
+<div style="position: absolute; left: 12px; right: 12px; bottom: 84px">
+<a href="Rychlovka.dc.html" style="height: 56px; border-radius: 16px; background: #17694D; color: #FFFFFF; font-size: 17px; font-weight: 700; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 12px 28px -12px rgba(15,76,55,0.7)">Co z toho uvařit?
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+</div>
+<nav aria-label="Hlavní navigace" style="position: absolute; left: 0; right: 0; bottom: 0; height: 72px; background: #FFFFFF; border-top: 1px solid #DDE4DC; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: center">
+<a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: #586579; text-decoration: none">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4C10 4 5 9 5 16v4"></path><path d="M5 16c7 0 12-3 15-12"></path><path d="M9 12h5"></path></svg>
+Odlehčit</a>
+<a href="Recepty.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: #586579; text-decoration: none">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"></path><path d="M9 9h6"></path></svg>
+Recepty</a>
+<a href="Nakup.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: #586579; text-decoration: none">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h3l2 11h10l2-8H7"></path><circle cx="10" cy="20" r="1"></circle><circle cx="17" cy="20" r="1"></circle></svg>
+Nákup</a>
+<a href="Rychlovka.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: #17694D; text-decoration: none">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v8M5 3v5a3 3 0 0 0 6 0V3M8 11v10M17 3c-2 2-3 5-3 8h3v10"></path></svg>
+Vaření</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

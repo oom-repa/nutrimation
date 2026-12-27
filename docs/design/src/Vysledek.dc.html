@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Výsledek odlehčení</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#17694D}a:hover{color:#0F4C37}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 1980px; box-sizing: border-box; position: relative; background: #F4F6F2; color: #14243D; font-family: Figtree, 'Segoe UI', system-ui, sans-serif; display: flex; flex-direction: column">
+
+<div style="display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 8px">
+<a href="Main.dc.html" aria-label="Zpět" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #14243D">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+</a>
+<span style="font-size: 14px; font-weight: 600; color: #586579">Odlehčený recept</span>
+<button type="button" aria-label="Sdílet recept" style="width: 44px; height: 44px; border: 0; background: transparent; color: #14243D; display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"></path></svg>
+</button>
+</div>
+
+<div style="padding: 4px 20px 24px; display: flex; flex-direction: column; gap: 24px">
+
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-family: 'Bricolage Grotesque', Figtree, sans-serif; font-weight: 800; font-size: 28px; line-height: 1.12; letter-spacing: -0.02em">Smetanové kuřecí penne</h1>
+<p style="margin: 0; font-size: 14px; color: #586579">30 min · stejné jídlo, {{onCount}}</p>
+</div>
+
+<div style="background: #14243D; color: #FFFFFF; border-radius: 24px; padding: 20px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 13px; font-weight: 600; color: #B9C6D8">Ušetříte na porci</span>
+<span style="font-family: 'Bricolage Grotesque', Figtree, sans-serif; font-weight: 800; font-size: 56px; line-height: 1; letter-spacing: -0.03em; color: #F7B77E">−{{saved}}</span>
+</div>
+<div style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px; padding-bottom: 4px">
+<span style="font-family: 'Bricolage Grotesque', Figtree, sans-serif; font-weight: 700; font-size: 22px">kcal</span>
+<span style="font-size: 13px; font-weight: 600; color: #B9C6D8">o {{pct}} % méně</span>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div role="img" aria-label="Porovnání kalorií původní a odlehčené porce" style="display: flex; height: 14px; border-radius: 999px; overflow: hidden; background: #F2A35E">
+<div style="width: {{barPct}}; background: #5FCB9B; transition: width 0.25s ease"></div>
+<div style="flex-grow: 1; background: repeating-linear-gradient(135deg, #F2A35E 0 5px, #C9772F 5px 8px)"></div>
+</div>
+<div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 600">
+<span style="color: #8FE0BB">Nově {{light}} kcal</span>
+<span style="color: #B9C6D8">Původně 890 kcal</span>
+</div>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: baseline; justify-content: space-between">
+<h2 style="margin: 0; font-family: 'Bricolage Grotesque', Figtree, sans-serif; font-weight: 700; font-size: 20px">Co měníme</h2>
+<span style="font-size: 13px; color: #586579">Výměnu, kterou nechcete, vypněte</span>
+</div>
+<sc-for list="{{swaps}}" as="s" hint-placeholder-count="3">
+<div style="background: #FFFFFF; border: 1px solid #DDE4DC; border-radius: 18px; padding: 14px 14px 14px 16px; display: flex; gap: 12px; opacity: {{s.opacity}}">
+<div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 14px; color: #586579; text-decoration: line-through">{{s.from}}</span>
+<div style="display: flex; align-items: center; gap: 8px">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#17694D" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+<span style="font-size: 17px; font-weight: 700; line-height: 1.25">{{s.to}}</span>
+</div>
+<p style="margin: 0; font-size: 14px; line-height: 1.4; color: #586579">{{s.note}}</p>
+<div style="display: flex; flex-wrap: wrap; gap: 6px; padding-top: 2px">
+<span style="font-size: 13px; font-weight: 700; color: #0F4C37; background: #E3F1E8; border-radius: 999px; padding: 4px 10px">−{{s.kcal}} kcal</span>
+<span style="font-size: 13px; font-weight: 600; color: #7A4210; background: #FCEBD9; border-radius: 999px; padding: 4px 10px">{{s.taste}}</span>
+</div>
+</div>
+<button type="button" role="switch" aria-checked="{{s.on}}" aria-label="{{s.label}}" onClick="{{s.toggle}}" style="flex-shrink: 0; width: 52px; height: 44px; border: 0; background: transparent; padding: 6px 0; display: flex; align-items: flex-start">
+<span style="display: block; width: 52px; height: 30px; border-radius: 999px; background: {{s.track}}; position: relative; transition: background 0.2s">
+<span style="position: absolute; top: 3px; left: {{s.knob}}; width: 24px; height: 24px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 3px rgba(20,36,61,0.35); transition: left 0.2s"></span>
+</span>
+</button>
+</div>
+</sc-for>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; justify-content: space-between">
+<h2 style="margin: 0; font-family: 'Bricolage Grotesque', Figtree, sans-serif; font-weight: 700; font-size: 20px">Suroviny</h2>
+<div style="display: flex; align-items: center; gap: 4px; background: #FFFFFF; border: 1px solid #DDE4DC; border-radius: 999px; padding: 0 2px">
+<button type="button" aria-label="Méně porcí" onClick="{{less}}" style="width: 44px; height: 44px; border: 0; background: transparent; font-size: 22px; color: #14243D">−</button>
+<span style="font-size: 15px; font-weight: 700; min-width: 62px; text-align: center">{{servingsLabel}}</span>
+<button type="button" aria-label="Více porcí" onClick="{{more}}" style="width: 44px; height: 44px; border: 0; background: transparent; font-size: 22px; color: #14243D">+</button>
+</div>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #DDE4DC; border-radius: 18px; padding: 4px 16px; display: flex; flex-direction: column">
+<sc-for list="{{ingredients}}" as="i" hint-placeholder-count="8">
+<div style="display: flex; align-items: baseline; gap: 10px; padding: 11px 0; border-bottom: 1px solid #EDF1EC">
+<span style="width: 8px; height: 8px; border-radius: 50%; background: {{i.dot}}; flex-shrink: 0; transform: translateY(-1px)"></span>
+<span style="flex-grow: 1; font-size: 15px; font-weight: {{i.weight}}; line-height: 1.35">{{i.name}} <span style="font-size: 13px; font-weight: 500; color: #586579; text-decoration: line-through">{{i.old}}</span></span>
+<span style="font-size: 15px; font-weight: 600; white-space: nowrap; color: #14243D">{{i.amount}}</span>
+</div>
+</sc-for>
+<div style="display: flex; align-items: center; gap: 8px; padding: 12px 0; font-size: 13px; color: #586579">
+<span style="width: 8px; height: 8px; border-radius: 50%; background: #17694D"></span> zelená tečka = vyměněná surovina
+</div>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-family: 'Bricolage Grotesque', Figtree, sans-serif; font-weight: 700; font-size: 20px">Živiny na porci</h2>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{macros}}" as="m" hint-placeholder-count="3">
+<div style="background: #FFFFFF; border: 1px solid #DDE4DC; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 13px; font-weight: 600; color: #586579">{{m.label}}</span>
+<span style="font-family: 'Bricolage Grotesque', Figtree, sans-serif; font-weight: 700; font-size: 24px; line-height: 1">{{m.now}} g</span>
+<span style="font-size: 13px; color: #586579">z {{m.was}} g</span>
+</div>
+</sc-for>
+</div>
+</div>
+
+<div style="background: #E3F1E8; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-family: 'Bricolage Grotesque', Figtree, sans-serif; font-weight: 700; font-size: 20px; color: #0F4C37">Malá změna, velká proměna</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.45; color: #14243D">Kolikrát týdně tohle jídlo uvaříte?</p>
+<div role="group" aria-label="Kolikrát týdně" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{freqs}}" as="f" hint-placeholder-count="4">
+<button type="button" aria-pressed="{{f.on}}" onClick="{{f.pick}}" style="height: 44px; border-radius: 12px; border: 1px solid {{f.border}}; background: {{f.bg}}; color: {{f.fg}}; font-size: 15px; font-weight: 700">{{f.n}}×</button>
+</sc-for>
+</div>
+<p style="margin: 0; font-size: 15px; line-height: 1.45; color: #14243D">Za rok ušetříte asi <strong>{{yearKcal}} kcal</strong>, zhruba <strong style="font-family: 'Bricolage Grotesque', Figtree, sans-serif; font-size: 22px; color: #0F4C37; white-space: nowrap">−{{kg}} kg</strong>.</p>
+<p style="margin: 0; font-size: 13px; line-height: 1.4; color: #47566B">Orientační odhad, ne lékařská předpověď.</p>
+</div>
+
+<a href="Vareni.dc.html" style="display: flex; align-items: center; gap: 12px; background: #FFFFFF; border: 1px solid #DDE4DC; border-radius: 18px; padding: 14px 16px; text-decoration: none; color: #14243D">
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 16px; font-weight: 700">Postup · 5 kroků</span>
+<span style="font-size: 14px; color: #586579">Těstoviny uvařte podle návodu, asi 10 minut…</span>
+</div>
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+</a>
+
+<p style="margin: 0; font-size: 13px; line-height: 1.4; color: #586579; text-align: center">Kalorie a živiny jsou odhady AI, ne přesná nutriční data.</p>
+</div>
+
+<div style="margin-top: auto; background: #FFFFFF; border-top: 1px solid #DDE4DC; padding: 12px 16px 20px; display: flex; gap: 8px">
+<button type="button" style="height: 52px; padding: 0 16px; border-radius: 14px; border: 1px solid #DDE4DC; background: #FFFFFF; color: #14243D; font-size: 15px; font-weight: 700">Uložit</button>
+<button type="button" style="height: 52px; padding: 0 16px; border-radius: 14px; border: 1px solid #DDE4DC; background: #FFFFFF; color: #14243D; font-size: 15px; font-weight: 700">Do nákupu</button>
+<a href="Vareni.dc.html" style="flex-grow: 1; height: 52px; border-radius: 14px; background: #17694D; color: #FFFFFF; font-size: 16px; font-weight: 700; text-decoration: none; display: flex; align-items: center; justify-content: center">Uvařit</a>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1980}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { off: {}, servings: 4, freq: 3 };
+  }
+  renderVals() {
+    const st = this.state;
+    const defs = [
+      { id: 'cream', from: '30% smetana ke šlehání', to: '12% smetana na vaření', kcal: 110, fat: 12, protein: 0, carbs: 2, note: 'Omáčka je řidší, krátkým provařením zhoustne.', taste: 'Chuť skoro stejná' },
+      { id: 'butter', from: '50 g másla', to: '1 lžíce olivového oleje', kcal: 65, fat: 7, protein: 0, carbs: 0, note: 'Méně máslové chuti, česnek a žampiony ji vynahradí.', taste: 'Chuť trochu jiná' },
+      { id: 'parm', from: '100 g parmazánu', to: '50 g parmazánu a petržel', kcal: 50, fat: 4, protein: 3, carbs: 0, note: 'Pořád sýrové, bylinky dodají svěžest.', taste: 'Chuť skoro stejná' }
+    ];
+    const on = (id) => !st.off[id];
+    const active = defs.filter((d) => on(d.id));
+    const saved = active.reduce((a, d) => a + d.kcal, 0);
+    const light = 890 - saved;
+    const k = st.servings / 4;
+    const amt = (n, u) => (Math.round(n * k * 10) / 10).toLocaleString('cs-CZ') + ' ' + u;
+    const row = (name, amount, changed, old) => ({ name, amount, old: changed ? old : '', dot: changed ? '#17694D' : '#DDE4DC', weight: changed ? 700 : 500 });
+    const ingredients = [
+      row('kuřecí prsa', amt(500, 'g'), false),
+      row('penne', amt(400, 'g'), false),
+      on('cream') ? row('smetana 12%', amt(250, 'ml'), true, '30%') : row('smetana ke šlehání 30%', amt(250, 'ml'), false),
+      on('butter') ? row('olivový olej', amt(1, 'lžíce'), true, 'máslo') : row('máslo', amt(50, 'g'), false),
+      on('parm') ? row('parmazán', amt(50, 'g'), true, amt(100, 'g')) : row('parmazán', amt(100, 'g'), false),
+      row('česnek', amt(2, 'stroužky'), false),
+      row('žampiony', amt(200, 'g'), false)
+    ];
+    if (on('parm')) ingredients.push(row('petržel', amt(1, 'hrst'), true, 'nově'));
+    const sum = (key) => active.reduce((a, d) => a + d[key], 0);
+    const perYear = saved * st.freq * 52;
+    const kg = Math.round(((saved * st.freq / 7) * 365 / 11000) * 2) / 2;
+    const s = st.servings;
+    return {
+      saved, light,
+      pct: Math.round((saved / 890) * 100),
+      barPct: Math.round((light / 890) * 100) + '%',
+      onCount: ['bez výměn', '1 chytrá výměna', '2 chytré výměny', '3 chytré výměny'][active.length],
+      swaps: defs.map((d) => ({
+        ...d, on: on(d.id) ? 'true' : 'false',
+        label: 'Použít výměnu: ' + d.to,
+        opacity: on(d.id) ? 1 : 0.6,
+        track: on(d.id) ? '#17694D' : '#8C97A6',
+        knob: on(d.id) ? '25px' : '3px',
+        toggle: () => this.setState({ off: { ...st.off, [d.id]: on(d.id) } })
+      })),
+      ingredients,
+      servingsLabel: s + (s === 1 ? ' porce' : s < 5 ? ' porce' : ' porcí'),
+      less: () => this.setState({ servings: Math.max(1, s - 1) }),
+      more: () => this.setState({ servings: Math.min(12, s + 1) }),
+      macros: [
+        { label: 'Bílkoviny', was: 52, now: 52 - sum('protein') },
+        { label: 'Tuky', was: 40, now: 40 - sum('fat') },
+        { label: 'Sacharidy', was: 78, now: 78 - sum('carbs') }
+      ],
+      freqs: [1, 2, 3, 5].map((n) => ({
+        n, on: st.freq === n ? 'true' : 'false',
+        bg: st.freq === n ? '#17694D' : '#FFFFFF',
+        fg: st.freq === n ? '#FFFFFF' : '#14243D',
+        border: st.freq === n ? '#17694D' : '#C5D6CB',
+        pick: () => this.setState({ freq: n })
+      })),
+      yearKcal: perYear.toLocaleString('cs-CZ'),
+      kg: kg.toLocaleString('cs-CZ')
+    };
+  }
+}
+</script>
+</body>
+</html>

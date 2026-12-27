@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Nutrimation – úvodní stránka</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#17694D}a:hover{color:#0F4C37}
+button{font-family:inherit;cursor:pointer}
+@media (max-width: 560px){.hd-wide{display:none}}
+.cmp{border-collapse:separate;border-spacing:0;overflow:clip}
+.cmp tbody tr:last-child th,.cmp tbody tr:last-child td{border-bottom:0}
+</style>
+</helmet>
+<div style="background: #F4F6F2; color: #14243D; font-family: Figtree, 'Segoe UI', system-ui, sans-serif; font-size: 17px; line-height: 1.5">
+
+<header style="position: sticky; top: 0; z-index: 10; background: #F4F6F2; border-bottom: 1px solid #DDE4DC">
+<div style="max-width: 1120px; margin: 0 auto; padding: 10px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+<div style="display: flex; align-items: center; gap: 10px">
+<svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke-width="6" stroke-linecap="round"><path d="M12 26 A21 21 0 0 1 46 12" stroke="#F2A35E"></path><path d="M52 38 A21 21 0 0 1 18 52" stroke="#17694D"></path></g><path d="M44 5 L54 14 L41 18 Z" fill="#F2A35E"></path><path d="M20 59 L10 50 L23 46 Z" fill="#17694D"></path></svg>
+<span class="hd-wide" style="font-family: 'Bricolage Grotesque', Figtree, sans-serif; font-weight: 700; font-size: 22px; letter-spacing: -0.01em">Nutrimation</span>
+<span class="hd-wide" style="font-size: 12px; font-weight: 600; color: #586579; border: 1px solid #DDE4DC; border-radius: 999px; padding: 4px 10px; background: #FFFFFF">Testovací verze</span>
+</div>
+<div style="display: flex; align-items: center; gap: 8px">
+<a href="#" style="height: 44px; padding: 0 14px; display: flex; align-items: center; font-size: 15px; font-weight: 700; color: #14243D; text-decoration: none">Přihlásit se</a>
+<a href="#" style="height: 44px; padding: 0 18px; display: flex; align-items: center; border-radius: 12px; background: #17694D; color: #FFFFFF; font-size: 15px; font-weight: 700; text-decoration: none">Založit účet</a>
+</div>
+</div>
+</header>
+
+<section style="max-width: 1120px; margin: 0 auto; padding: 40px 24px 72px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr)); gap: 48px; align-items: center">
+<div style="display: flex; flex-direction: column; gap: 20px">
+<h1 style="margin: 0; font-family: 'Bricolage Grotesque', Figtree, sans-serif; font-weight: 800; font-size: clamp(40px, 5.4vw, 68px); line-height: 1.02; letter-spacing: -0.03em; text-wrap: balance">Vaše oblíbené jídlo. Jen lehčí.</h1>
+<p style="margin: 0; font-size: 19px; line-height: 1.5; color: #47566B; max-width: 30em">Vložte recept, odkaz nebo fotku. Nutrimation vymění pár surovin, zachová chuť a ukáže, kolik kalorií ušetříte. Bez diet a bez počítání.</p>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+<a href="#" style="height: 56px; padding: 0 26px; display: flex; align-items: center; border-radius: 16px; background: #17694D; color: #FFFFFF; font-size: 18px; font-weight: 700; text-decoration: none">Odlehčit můj recept</a>
+<a href="#" style="height: 56px; padding: 0 12px; display: flex; align-items: center; font-size: 16px; font-weight: 700">Jen se podívat na ukázkový účet</a>
+</div>
+<p style="margin: 0; font-size: 14px; color: #586579">Appka je v testování s prvními uživateli. Vložte vlastní recept a napište nám, co nefunguje.</p>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 14px">
+<div role="group" aria-label="Vyberte ukázkové jídlo" style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{dishes}}" as="d" hint-placeholder-count="4">
+<button type="button" aria-pressed="{{d.on}}" onClick="{{d.pick}}" style="height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid {{d.border}}; background: {{d.bg}}; color: {{d.fg}}; font-size: 15px; font-weight: 700">{{d.short}}</button>
+</sc-for>
+</div>
+<div style="background: #14243D; color: #FFFFFF; border-radius: 28px; padding: 28px; display: flex; flex-direction: column; gap: 20px; box-shadow: 0 30px 60px -30px rgba(20,36,61,0.55)">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 14px; font-weight: 600; color: #B9C6D8">{{cur.from}}</span>
+<span style="font-family: 'Bricolage Grotesque', Figtree, sans-serif; font-weight: 700; font-size: 24px; line-height: 1.2">{{cur.title}}</span>
+</div>
+<div style="display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap">
+<span style="font-family: 'Bricolage Grotesque', Figtree, sans-serif; font-weight: 800; font-size: 72px; line-height: 0.95; letter-spacing: -0.03em; color: #F7B77E">−{{cur.saved}}</span>
+<span style="font-size: 17px; font-weight: 600; color: #B9C6D8">kcal na porci · o {{cur.pct}} % méně</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div role="img" aria-label="Porovnání kalorií původní a odlehčené porce" style="display: flex; height: 14px; border-radius: 999px; overflow: hidden; background: #F2A35E">
+<div style="width: {{cur.bar}}; background: #5FCB9B; transition: width 0.3s ease"></div>
+<div style="flex-grow: 1; background: repeating-linear-gradient(135deg, #F2A35E 0 5px, #C9772F 5px 8px)"></div>
+</div>
+<div style="display: flex; justify-content: space-between; font-size: 14px; font-weight: 600">
+<span style="color: #8FE0BB">Nově {{cur.now}} kcal</span>
+<span style="color: #B9C6D8">Původně {{cur.was}} kcal</span>
+</div>
+</div>
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{cur.swaps}}" as="s" hint-placeholder-count="3">
+<div style="display: flex; align-items: baseline; gap: 12px; padding: 12px 0; border-top: 1px solid #2C4366">
+<div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 14px; color: #B9C6D8; text-decoration: line-through">{{s.a}}</span>
+<span style="font-size: 17px; font-weight: 700">{{s.b}}</span>
+</div>
+<span style="font-size: 15px; font-weight: 700; color: #8FE0BB; white-space: nowrap">−{{s.k}} kcal</span>
+</div>
+</sc-for>
+</div>
+<p style="margin: 0; font-size: 13px; color: #B9C6D8">Ukázka. Čísla jsou orientační odhady AI.</p>
+</div>
+</div>
+</section>
+
+<section style="background: #FFFFFF; border-top: 1px solid #DDE4DC; border-bottom: 1px solid #DDE4DC">
+<div style="max-width: 1120px; margin: 0 auto; padding: 64px 24px; display: flex; flex-direction: column; gap: 32px">
+<h2 style="margin: 0; font-family: 'Bricolage Grotesque', Figtree, sans-serif; font-weight: 800; font-size: clamp(28px, 3.4vw, 40px); line-height: 1.1; letter-spacing: -0.02em">Tři kroky, žádné počítání</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 32px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-family: 'Bricolage Grotesque', Figtree, sans-serif; font-weight: 800; font-size: 44px; line-height: 1; color: #C9772F">1</span>
+<h3 style="margin: 0; font-size: 20px; font-weight: 700">Vložte recept</h3>
+<p style="margin: 0; color: #47566B">Název jídla, text, odkaz z webu nebo fotka z kuchařky. V jakékoliv podobě.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-family: 'Bricolage Grotesque', Figtree, sans-serif; font-weight: 800; font-size: 44px; line-height: 1; color: #C9772F">2</span>
+<h3 style="margin: 0; font-size: 20px; font-weight: 700">AI najde lehčí suroviny</h3>
+<p style="margin: 0; color: #47566B">Vymění jen to, co má smysl, upraví postup a u každé výměny řekne, co udělá s chutí.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-family: 'Bricolage Grotesque', Figtree, sans-serif; font-weight: 800; font-size: 44px; line-height: 1; color: #C9772F">3</span>
+<h3 style="margin: 0; font-size: 20px; font-weight: 700">Uvařte lehčí verzi</h3>
+<p style="margin: 0; color: #47566B">Dostanete ušetřené kalorie, nutriční hodnoty a nákupní seznam na jedno klepnutí.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section style="max-width: 1120px; margin: 0 auto; padding: 72px 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr)); gap: 48px; align-items: center">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-family: 'Bricolage Grotesque', Figtree, sans-serif; font-weight: 800; font-size: clamp(28px, 3.4vw, 40px); line-height: 1.1; letter-spacing: -0.02em">Pomáhá před vařením, ne až po jídle</h2>
+<p style="margin: 0; color: #47566B; max-width: 30em">Kalorický deník vám řekne, co jste snědli. Nutrimation změní recept dřív, než zapnete plotnu.</p>
+</div>
+<div style="overflow-x: auto; background: #FFFFFF; border: 1px solid #DDE4DC; border-radius: 20px">
+<table class="cmp" style="width: 100%; min-width: 440px; font-size: 16px">
+<thead>
+<tr>
+<th scope="col" style="width: 26%; text-align: left; padding: 16px; border-bottom: 1px solid #DDE4DC"><br></th>
+<th scope="col" style="width: 34%; text-align: left; padding: 16px; border-bottom: 1px solid #DDE4DC; font-weight: 700; color: #586579">Kalorické deníky</th>
+<th scope="col" style="width: 40%; text-align: left; padding: 16px; border-bottom: 1px solid #DDE4DC; font-weight: 700; color: #0F4C37; background: #E3F1E8">Nutrimation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row" style="text-align: left; padding: 16px; border-bottom: 1px solid #DDE4DC; font-weight: 600; color: #586579">Kdy pomáhá</th>
+<td style="padding: 16px; border-bottom: 1px solid #DDE4DC">Až po jídle</td>
+<td style="padding: 16px; border-bottom: 1px solid #DDE4DC; font-weight: 700; background: #E3F1E8">Před vařením</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left; padding: 16px; border-bottom: 1px solid #DDE4DC; font-weight: 600; color: #586579">Oblíbená jídla</th>
+<td style="padding: 16px; border-bottom: 1px solid #DDE4DC">Musíte je měnit sami</td>
+<td style="padding: 16px; border-bottom: 1px solid #DDE4DC; font-weight: 700; background: #E3F1E8">Zůstávají, mění se jen suroviny</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left; padding: 16px; border-bottom: 1px solid #DDE4DC; font-weight: 600; color: #586579">Co dostanete</th>
+<td style="padding: 16px; border-bottom: 1px solid #DDE4DC">Součet kalorií</td>
+<td style="padding: 16px; border-bottom: 1px solid #DDE4DC; font-weight: 700; background: #E3F1E8">Lehčí recept, úsporu a nákupní seznam</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section style="background: #E3F1E8">
+<div style="max-width: 1120px; margin: 0 auto; padding: 64px 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr)); gap: 32px; align-items: center">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-family: 'Bricolage Grotesque', Figtree, sans-serif; font-weight: 800; font-size: clamp(28px, 3.4vw, 40px); line-height: 1.1; letter-spacing: -0.02em; color: #0F4C37">Malá změna, velká proměna</h2>
+<p style="margin: 0; color: #14243D; max-width: 30em">Jedna lehčí večeře nic nezmění. Stejná úspora den co den už ano.</p>
+<p style="margin: 0; font-size: 14px; color: #47566B">Orientační hodnota, ne lékařské doporučení.</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 20px 28px">
+<div style="display: flex; flex-direction: column">
+<span style="font-family: 'Bricolage Grotesque', Figtree, sans-serif; font-weight: 800; font-size: clamp(32px, 3.8vw, 48px); white-space: nowrap; line-height: 1; letter-spacing: -0.03em; color: #0F4C37">−300 kcal</span>
+<span style="font-size: 16px; font-weight: 600; color: #14243D">denně</span>
+</div>
+<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#0F4C37" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"></path></svg>
+<div style="display: flex; flex-direction: column">
+<span style="font-family: 'Bricolage Grotesque', Figtree, sans-serif; font-weight: 800; font-size: clamp(32px, 3.8vw, 48px); white-space: nowrap; line-height: 1; letter-spacing: -0.03em; color: #0F4C37">asi 10 kg</span>
+<span style="font-size: 16px; font-weight: 600; color: #14243D">za rok</span>
+</div>
+</div>
+</div>
+</section>
+
+<section style="max-width: 1120px; margin: 0 auto; padding: 72px 24px; display: flex; flex-direction: column; gap: 32px">
+<h2 style="margin: 0; font-family: 'Bricolage Grotesque', Figtree, sans-serif; font-weight: 800; font-size: clamp(28px, 3.4vw, 40px); line-height: 1.1; letter-spacing: -0.02em">A když už vaříte</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 16px">
+<div style="background: #FFFFFF; border: 1px solid #DDE4DC; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 10px">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#17694D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"></rect><path d="M5 10h14M9 6v1M9 13v2"></path></svg>
+<h3 style="margin: 0; font-size: 20px; font-weight: 700">Rychlovka ze spíže</h3>
+<p style="margin: 0; color: #47566B">Řekněte, co máte doma, a dostanete pár receptů, které z toho uvaříte.</p>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #DDE4DC; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 10px">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#17694D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10z"></path><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"></path></svg>
+<h3 style="margin: 0; font-size: 20px; font-weight: 700">Vaření nahlas</h3>
+<p style="margin: 0; color: #47566B">Appka čte kroky a na „další“ se posune. Ruce od těsta nechte na těstě.</p>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #DDE4DC; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 10px">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#17694D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h3l2 11h10l2-8H7"></path><circle cx="10" cy="20" r="1"></circle><circle cx="17" cy="20" r="1"></circle></svg>
+<h3 style="margin: 0; font-size: 20px; font-weight: 700">Nákupní seznam</h3>
+<p style="margin: 0; color: #47566B">Suroviny lehčí verze pošlete do seznamu jedním klepnutím.</p>
+</div>
+</div>
+</section>
+
+<section style="max-width: 1120px; margin: 0 auto; padding: 0 24px 72px">
+<div style="background: #14243D; color: #FFFFFF; border-radius: 28px; padding: clamp(28px, 5vw, 56px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 8px; flex: 1 1 360px">
+<h2 style="margin: 0; font-family: 'Bricolage Grotesque', Figtree, sans-serif; font-weight: 800; font-size: clamp(28px, 3.4vw, 40px); line-height: 1.1; letter-spacing: -0.02em">Který recept odlehčíme jako první?</h2>
+<p style="margin: 0; color: #B9C6D8">Založte si účet, vložte recept a uvidíte výsledek během chvilky.</p>
+</div>
+<a href="#" style="height: 56px; padding: 0 26px; display: flex; align-items: center; border-radius: 16px; background: #F7B77E; color: #14243D; font-size: 18px; font-weight: 800; text-decoration: none">Odlehčit můj recept</a>
+</div>
+</section>
+
+<footer style="max-width: 1120px; margin: 0 auto; padding: 0 24px 40px; display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 15px">
+<a href="#" style="min-height: 44px; display: flex; align-items: center">O testovací verzi</a>
+<a href="#" style="min-height: 44px; display: flex; align-items: center">Zpracování údajů</a>
+<a href="#" style="min-height: 44px; display: flex; align-items: center">Zpětná vazba</a>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":2500}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { i: 0 };
+  }
+  renderVals() {
+    const all = [
+      { short: 'Kuřecí penne', from: 'Smetanové kuřecí penne', title: 'Stejné penne, lehčí omáčka', was: 890, now: 665, swaps: [
+        { a: '30% smetana ke šlehání', b: '12% smetana na vaření', k: 110 },
+        { a: '50 g másla', b: '1 lžíce olivového oleje', k: 65 },
+        { a: '100 g parmazánu', b: '50 g parmazánu a petržel', k: 50 } ] },
+      { short: 'Řízek', from: 'Smažený kuřecí řízek s bramborovým salátem', title: 'Kuřecí řízek z trouby', was: 650, now: 410, swaps: [
+        { a: 'smažení v oleji', b: 'pečení v troubě se sprejem oleje', k: 150 },
+        { a: 'majonéza v salátu', b: 'bílý jogurt s hořčicí', k: 90 } ] },
+      { short: 'Guláš', from: 'Hovězí guláš', title: 'Hovězí guláš zahuštěný zeleninou', was: 620, now: 430, swaps: [
+        { a: '80 g sádla', b: '2 lžíce oleje', k: 120 },
+        { a: '800 g kližky', b: '700 g kližky', k: 50 },
+        { a: '3 lžíce hladké mouky', b: 'rozmixovaná cibule a mrkev', k: 20 } ] },
+      { short: 'Palačinky', from: 'Palačinky s marmeládou', title: 'Celozrnné palačinky s ovocem', was: 590, now: 370, swaps: [
+        { a: '200 g marmelády', b: '300 g jahod', k: 100 },
+        { a: '60 ml oleje', b: '1 lžíce oleje na vytření pánve', k: 90 },
+        { a: 'hladká mouka a plnotučné mléko', b: 'celozrnná mouka a polotučné mléko', k: 30 } ] }
+    ];
+    const c = all[this.state.i];
+    return {
+      dishes: all.map((d, i) => ({
+        short: d.short, on: i === this.state.i ? 'true' : 'false',
+        bg: i === this.state.i ? '#14243D' : '#FFFFFF',
+        fg: i === this.state.i ? '#FFFFFF' : '#14243D',
+        border: i === this.state.i ? '#14243D' : '#DDE4DC',
+        pick: () => this.setState({ i })
+      })),
+      cur: { ...c, saved: c.was - c.now, pct: Math.round(((c.was - c.now) / c.was) * 100), bar: Math.round((c.now / c.was) * 100) + '%' }
+    };
+  }
+}
+</script>
+</body>
+</html>
