@@ -2,16 +2,16 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
+import { CookingTabs } from "@/components/CookingTabs";
 import { Empty } from "@/components/Empty";
 import { ThumbsRating } from "@/components/Feedback";
-import { IconCart, IconCheck, IconFeather, IconPot } from "@/components/Icons";
+import { IconCheck } from "@/components/Icons";
 import { PageHeader } from "@/components/PageHeader";
-import { RecipeMeta } from "@/components/RecipeMeta";
 import { useToast } from "@/components/Toast";
 import { useLoad } from "@/hooks/useLoad";
 import { useStoredState } from "@/hooks/useStoredState";
-import { formatAmount } from "@/lib/format";
+import { formatIngredient, plural, porce } from "@/lib/format";
 import { fetchStructured } from "@/lib/llm/client";
 import { normalizeSuggest } from "@/lib/llm/normalize";
 import { SuggestResponseSchema, type SuggestRequest, type SuggestedRecipe } from "@/lib/llm/schemas";
@@ -21,6 +21,12 @@ import type { Ingredient } from "@/lib/types";
 const PREFS_KEY = "nutrimation:prefs";
 type Prefs = Pick<SuggestRequest, "servings" | "max_time_min" | "meal_type" | "diet">;
 const DEFAULT_PREFS: Prefs = { servings: 4, max_time_min: null, meal_type: "dinner", diet: "none" };
+const MEALS: Record<Prefs["meal_type"], string> = { lunch: "Oběd", dinner: "Večeře", sweet: "Sladké" };
+const DIETS: Record<Prefs["diet"], { label: string; short: string }> = {
+  none: { label: "Bez omezení", short: "Bez" },
+  vege: { label: "Vegetariánské", short: "Vege" },
+  gluten_free: { label: "Bez lepku", short: "Bez lepku" },
+};
 
 export function SuggestView() {
   const toast = useToast();
@@ -32,6 +38,7 @@ export function SuggestView() {
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const [asked, setAsked] = useState(false);
   const [recipes, setRecipes] = useState<SuggestedRecipe[] | null>(null);
 
   const items = (pantry ?? []).filter((p) => !p.is_staple).map((p) => p.name);
@@ -46,6 +53,7 @@ export function SuggestView() {
       const body: SuggestRequest = { pantry: items, staples, ...prefs };
       const result = await fetchStructured("/api/llm/suggest", body, SuggestResponseSchema, setProgress);
       setRecipes(normalizeSuggest(result, prefs.servings).recipes);
+      setAsked(true);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Návrh receptů selhal.");
     } finally {
@@ -54,117 +62,91 @@ export function SuggestView() {
   }
 
   return (
-    <>
-      <PageHeader title="Co uvařím?" subtitle="Nevybíráš recept – řekneš, co máš, a já navrhnu." />
+    <div className="flex flex-col gap-3.5">
+      <div className="-mb-4">
+        <CookingTabs active="/co-uvarim" />
+        <PageHeader title="Co dnes uvařit?" subtitle="Recept nevybíráte. Řeknete, co máte doma." />
+      </div>
 
-      <section className="card mb-4 flex flex-col gap-3" aria-label="Preference">
-        <div className="flex items-center justify-between">
-          <p className="font-bold">
-            Ve spíži: <span className="text-tomato">{items.length}</span> surovin
-            {staples.length > 0 && <span className="text-muted text-sm"> + {staples.length} základních</span>}
-          </p>
-          <Link href="/spiz" className="btn-ghost btn-sm">
-            Upravit spíž
-          </Link>
-        </div>
-        {!loading && items.length > 0 && (
-          <p className="text-muted line-clamp-2 text-sm">{items.join(", ")}</p>
-        )}
+      <Link href="/spiz" className="card-ink on-ink flex items-center gap-3 px-3.5 py-3">
+        <span className="min-w-0 flex-1">
+          <span className="text-on-ink-muted block text-xs font-semibold">
+            Ve spíži
+            {!loading && ` · ${items.length} ${plural(items.length, "surovina", "suroviny", "surovin")}${staples.length ? ` a ${staples.length} základních` : ""}`}
+          </span>
+          <span className="mt-0.5 line-clamp-2 text-[15px] leading-snug font-semibold">
+            {loading ? "Načítám…" : items.length ? items.join(", ") : "Nejdřív přidejte suroviny do spíže."}
+          </span>
+        </span>
+        <span className="text-peach-light text-sm font-bold">{items.length || loading ? "Upravit" : "Přidat"}</span>
+      </Link>
 
-        <div className="grid grid-cols-2 gap-3">
-          <label>
-            <span className="label">Porce</span>
-            <select
-              className="input"
-              value={prefs.servings}
-              onChange={(e) => setPrefs({ ...prefs, servings: Number(e.target.value) })}
-            >
-              {[1, 2, 3, 4, 5, 6, 8].map((n) => (
-                <option key={n} value={n}>
-                  {n}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            <span className="label">Max. čas</span>
-            <select
-              className="input"
-              value={prefs.max_time_min ?? ""}
-              onChange={(e) => setPrefs({ ...prefs, max_time_min: e.target.value ? Number(e.target.value) : null })}
-            >
-              <option value="">Nezáleží</option>
-              {[15, 20, 30, 45, 60, 90].map((n) => (
-                <option key={n} value={n}>
-                  do {n} min
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            <span className="label">Typ jídla</span>
-            <select
-              className="input"
-              value={prefs.meal_type}
-              onChange={(e) => setPrefs({ ...prefs, meal_type: e.target.value as Prefs["meal_type"] })}
-            >
-              <option value="lunch">Oběd</option>
-              <option value="dinner">Večeře</option>
-              <option value="sweet">Sladké</option>
-            </select>
-          </label>
-          <label>
-            <span className="label">Dieta</span>
-            <select
-              className="input"
-              value={prefs.diet}
-              onChange={(e) => setPrefs({ ...prefs, diet: e.target.value as Prefs["diet"] })}
-            >
-              <option value="none">Bez omezení</option>
-              <option value="vege">Vegetariánské</option>
-              <option value="gluten_free">Bez lepku</option>
-            </select>
-          </label>
-        </div>
-
-        <button
-          type="button"
-          className="btn-primary w-full text-lg"
-          onClick={suggest}
-          disabled={busy || loading || items.length === 0}
-          data-testid="suggest-button"
+      <div className="grid grid-cols-4 gap-1.5" role="group" aria-label="Co má recept splnit">
+        <Choice label="Porce" shown={String(prefs.servings)} value={prefs.servings} onChange={(v) => setPrefs({ ...prefs, servings: Number(v) })}>
+          {[1, 2, 3, 4, 5, 6, 8].map((n) => (
+            <option key={n} value={n}>
+              {n}
+            </option>
+          ))}
+        </Choice>
+        <Choice
+          label="Čas"
+          shown={prefs.max_time_min ? `${prefs.max_time_min} min` : "Libovolný"}
+          value={prefs.max_time_min ?? ""}
+          onChange={(v) => setPrefs({ ...prefs, max_time_min: v ? Number(v) : null })}
         >
-          <IconPot /> {busy ? (progress ? `Píšu recepty… ${progress} znaků` : "Přemýšlím…") : "Navrhni recepty"}
-        </button>
-        {!loading && items.length === 0 && (
-          <p className="text-muted text-center text-sm">
-            Nejdřív{" "}
-            <Link href="/spiz" className="text-tomato font-bold underline">
-              přidej suroviny do spíže
-            </Link>
-            .
-          </p>
-        )}
-      </section>
+          <option value="">Nezáleží</option>
+          {[15, 20, 30, 45, 60, 90].map((n) => (
+            <option key={n} value={n}>
+              do {n} min
+            </option>
+          ))}
+        </Choice>
+        <Choice label="Jídlo" shown={MEALS[prefs.meal_type]} value={prefs.meal_type} onChange={(v) => setPrefs({ ...prefs, meal_type: v as Prefs["meal_type"] })}>
+          {Object.entries(MEALS).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </Choice>
+        <Choice label="Dieta" shown={DIETS[prefs.diet].short} value={prefs.diet} onChange={(v) => setPrefs({ ...prefs, diet: v as Prefs["diet"] })}>
+          {Object.entries(DIETS).map(([value, { label }]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </Choice>
+      </div>
+
+      <button
+        type="button"
+        className="btn-primary min-h-13 w-full"
+        onClick={suggest}
+        disabled={busy || loading || items.length === 0}
+        data-testid="suggest-button"
+      >
+        {busy ? (progress ? "Píšu recepty…" : "Přemýšlím…") : asked ? "Navrhnout jiné recepty" : "Navrhnout recepty"}
+      </button>
 
       {error && (
-        <div className="bg-danger-soft text-danger mb-4 rounded-2xl p-4 text-sm font-semibold" role="alert">
+        <p className="bg-danger-soft text-danger rounded-2xl p-4 text-sm font-semibold" role="alert">
           {error}
-        </div>
+        </p>
       )}
 
       {busy && (
-        <div className="flex flex-col gap-3" aria-busy>
+        <div className="flex flex-col gap-2.5" aria-busy>
           {[0, 1, 2].map((i) => (
             <div key={i} className="card h-36 animate-pulse" />
           ))}
         </div>
       )}
 
-      {recipes && recipes.length === 0 && <Empty emoji="🤷" title="Nic mě nenapadlo">Zkus přidat víc surovin.</Empty>}
+      {recipes && recipes.length === 0 && <Empty title="Nic nás nenapadlo">Zkuste přidat víc surovin.</Empty>}
 
       {recipes && recipes.length > 0 && (
-        <section aria-label="Navržené recepty" className="flex flex-col gap-4">
+        <section aria-label="Navržené recepty" className="flex flex-col gap-2.5">
+          <h2 className="section-label">Návrhy z vaší spíže</h2>
           {recipes.map((r, i) => (
             <SuggestedCard
               key={i}
@@ -194,7 +176,7 @@ export function SuggestView() {
               onShop={async (missing) => {
                 try {
                   await repo.addShoppingItems(missing);
-                  toast(`${missing.length} položek v nákupním seznamu`);
+                  toast(`Do nákupu přidáno: ${missing.length}`);
                   return true;
                 } catch {
                   toast("Přidání do nákupu se nepovedlo", "error");
@@ -203,10 +185,10 @@ export function SuggestView() {
               }}
             />
           ))}
-          <p className="text-muted text-center text-xs">Kalorické hodnoty jsou jen hrubé odhady.</p>
+          <p className="text-muted text-center text-[13px]">Kalorické hodnoty jsou jen hrubé odhady.</p>
         </section>
       )}
-    </>
+    </div>
   );
 }
 
@@ -238,97 +220,119 @@ function SuggestedCard({
     }
   }
 
-  return (
-    <article className="card animate-pop flex flex-col gap-3" data-testid="recipe-card">
-      <div>
-        <h2 className="text-xl font-black">{r.title}</h2>
-        <p className="text-muted text-sm">{r.description}</p>
-      </div>
-      <RecipeMeta time_min={r.time_min} servings={r.servings} kcal={r.kcal_per_serving} />
+  async function saveAndGo(href: (id: string) => string) {
+    const id = await save();
+    if (id) router.push(href(id));
+  }
 
+  return (
+    <article className="card animate-pop flex flex-col gap-2.5" data-testid="recipe-card">
       <div>
-        <p className="label">
-          Ingredience{" "}
-          {missing.length > 0 ? (
-            <span className="text-tomato">· chybí {missing.length}</span>
-          ) : (
-            <span className="text-basil">· máš vše</span>
-          )}
+        <h3 className="text-[17px] leading-tight font-bold">{r.title}</h3>
+        <p className="text-muted mt-1 text-[13px]">
+          {[r.time_min && `${r.time_min} min`, r.kcal_per_serving && `${r.kcal_per_serving} kcal`].filter(Boolean).map((t) => `${t} · `)}
+          {missing.length > 0 ? <b className="text-peach-text">chybí {missing.length}</b> : <b className="text-primary">máte vše</b>}
         </p>
-        <ul className="flex flex-wrap gap-1.5">
-          {r.ingredients.map((i, idx) => (
+        {r.description && <p className="mt-1.5 text-sm leading-snug">{r.description}</p>}
+      </div>
+
+      <ul className="flex flex-wrap gap-1.5 text-[13px]">
+        {[...r.ingredients.filter((i) => i.have), ...missing].map((i, idx) =>
+          i.have ? (
+            <li key={idx} className="bg-primary-soft text-primary-dark flex min-h-[30px] items-center rounded-full px-2.5 font-semibold" data-testid="ingredient-have">
+              {i.name}
+            </li>
+          ) : (
             <li
               key={idx}
-              data-testid={i.have ? "ingredient-have" : "ingredient-missing"}
-              className={`chip ${i.have ? "border-basil/40 bg-basil-soft text-basil" : "border-tomato/40 bg-tomato/10 text-tomato-dark"}`}
-              title={i.have ? "Máš doma" : "Chybí"}
+              className="text-peach-text bg-surface flex min-h-[30px] items-center rounded-full border-[1.5px] border-dashed border-[#b0692a] px-2.5 font-bold"
+              data-testid="ingredient-missing"
             >
-              <span aria-hidden>{i.have ? "✓" : "✗"}</span>
-              <span className="sr-only">{i.have ? "mám" : "chybí"}</span>
-              {formatAmount(i)} {i.name}
+              chybí: {i.name}
             </li>
-          ))}
-        </ul>
-      </div>
+          ),
+        )}
+      </ul>
 
-      <button type="button" className="text-tomato-dark self-start text-sm font-bold underline" onClick={() => setOpen((o) => !o)}>
-        {open ? "Skrýt postup" : `Zobrazit postup (${r.steps.length} kroků)`}
+      <button type="button" className="text-primary min-h-11 self-start text-sm font-bold underline underline-offset-2" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        {open ? "Skrýt postup" : `Zobrazit postup (${r.steps.length} ${plural(r.steps.length, "krok", "kroky", "kroků")})`}
       </button>
       {open && (
-        <ol className="flex list-decimal flex-col gap-1.5 pl-5 text-sm">
-          {r.steps.map((s, idx) => (
-            <li key={idx}>{s.text}</li>
-          ))}
-        </ol>
+        <div className="flex flex-col gap-3 text-[15px] leading-snug">
+          <p>
+            <b>Suroviny ({porce(r.servings)}):</b> {r.ingredients.map(formatIngredient).join(", ")}
+          </p>
+          <ol className="flex list-decimal flex-col gap-1.5 pl-5">
+            {r.steps.map((s, idx) => (
+              <li key={idx}>{s.text}</li>
+            ))}
+          </ol>
+        </div>
       )}
 
       <div className="flex flex-wrap gap-2">
-        {savedId ? (
-          <Link href={`/kucharka/${savedId}`} className="btn-secondary btn-sm">
-            <IconCheck width={18} height={18} /> V kuchařce
-          </Link>
-        ) : (
+        {missing.length > 0 ? (
           <button
             type="button"
-            className="btn-primary btn-sm"
-            data-testid="save-recipe"
-            disabled={saving}
-            onClick={save}
-          >
-            Uložit do Mých receptů
-          </button>
-        )}
-        {/* Návrh se nejdřív uloží, ať se odchodem na Odlehčit neztratí; tam se předvyplní jako recept z kuchařky. */}
-        <button
-          type="button"
-          className="btn-secondary btn-sm"
-          data-testid="lighten-suggestion"
-          disabled={saving}
-          onClick={async () => {
-            const id = await save();
-            if (id) router.push(`/odlehci?recept=${id}`);
-          }}
-        >
-          <IconFeather width={18} height={18} /> {savedId ? "Odlehčit" : "Uložit a odlehčit"}
-        </button>
-        {missing.length > 0 && (
-          <button
-            type="button"
-            className="btn-secondary btn-sm"
+            className="btn-primary btn-sm px-3.5"
             data-testid="add-missing"
             disabled={shopped}
             onClick={async () => {
               setShopped(await onShop(missing.map(({ name, amount, unit }) => ({ name, amount, unit }))));
             }}
           >
-            <IconCart width={18} height={18} /> {shopped ? "V nákupním seznamu" : `Chybějící do nákupu (${missing.length})`}
+            {shopped ? "V nákupním seznamu" : "Chybějící do nákupu"}
+          </button>
+        ) : (
+          <button type="button" className="btn-primary btn-sm px-3.5" data-testid="cook-suggestion" disabled={saving} onClick={() => saveAndGo((id) => `/varit/${id}`)}>
+            Uvařit
           </button>
         )}
+        {savedId ? (
+          <Link href={`/kucharka/${savedId}`} className="btn-secondary btn-sm px-3.5">
+            <IconCheck width={18} height={18} /> Uloženo
+          </Link>
+        ) : (
+          <button type="button" className="btn-secondary btn-sm px-3.5" data-testid="save-recipe" disabled={saving} onClick={save}>
+            Uložit
+          </button>
+        )}
+        {/* Návrh se nejdřív uloží, ať se odchodem na Odlehčit neztratí; tam se předvyplní jako recept z kuchařky. */}
+        <button type="button" className="btn-secondary btn-sm px-3.5" data-testid="lighten-suggestion" disabled={saving} onClick={() => saveAndGo((id) => `/odlehci?recept=${id}`)}>
+          Odlehčit
+        </button>
       </div>
 
-      <div className="border-line border-t pt-3">
+      <div className="border-line-soft border-t pt-2.5">
         <ThumbsRating topic="recipe_suggestion" subject={r.title} question="Líbí se vám návrh?" reasons />
       </div>
     </article>
+  );
+}
+
+/** Dlaždice s popiskem a hodnotou; výběr dělá nativní select přes celou plochu. */
+function Choice({
+  label,
+  shown,
+  value,
+  onChange,
+  children,
+}: {
+  label: string;
+  shown: string;
+  value: string | number;
+  onChange: (value: string) => void;
+  children: ReactNode;
+}) {
+  return (
+    <label className="border-line bg-surface hover:border-primary has-[:focus-visible]:outline-primary relative flex h-14 min-w-0 flex-col justify-center rounded-[14px] border px-2.5 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2">
+      <span className="text-muted text-xs font-semibold">{label}</span>
+      <span className={`truncate leading-tight font-bold ${shown.length > 7 ? "text-[13px]" : "text-[15px]"}`} aria-hidden>
+        {shown}
+      </span>
+      <select className="absolute inset-0 h-full w-full cursor-pointer appearance-none text-base opacity-0" value={value} onChange={(e) => onChange(e.target.value)}>
+        {children}
+      </select>
+    </label>
   );
 }

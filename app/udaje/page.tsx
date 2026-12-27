@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { IconChevronLeft } from "@/components/Icons";
 import { currentUser } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Zpracování údajů" };
@@ -10,8 +11,8 @@ const OPERATOR: { name: string; email: string } | null = null as { name: string;
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="card text-sm">
-      <h2 className="mb-2 text-lg font-black">{title}</h2>
+    <section className="card text-[15px]">
+      <h2 className="h2 mb-2">{title}</h2>
       {children}
     </section>
   );
@@ -20,12 +21,12 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 export default async function PrivacyPage() {
   const user = await currentUser();
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-col gap-4 px-5 py-8">
+    <main className={`mx-auto flex w-full max-w-2xl flex-col gap-4 ${user ? "" : "px-5 py-8"}`}>
       <header>
-        <Link href={user ? "/ucet" : "/"} className="text-muted text-sm underline">
-          ← {user ? "Zpět na účet" : "Úvodní stránka"}
+        <Link href={user ? "/ucet" : "/"} className="text-primary inline-flex min-h-11 items-center gap-1 text-[15px] font-semibold">
+          <IconChevronLeft width={18} height={18} /> {user ? "Zpět na účet" : "Úvodní stránka"}
         </Link>
-        <h1 className="h1 mt-3">Zpracování údajů v testovacím provozu</h1>
+        <h1 className="h1 mt-1">Zpracování údajů v testovacím provozu</h1>
       </header>
 
       <Section title="Kdo appku provozuje">
@@ -64,7 +65,7 @@ export default async function PrivacyPage() {
 
       <Section title="Jak data smazat">
         <p>
-          V menu <b>Další → Účet</b> smažete svá data i celý účet. Text zpětné vazby v appce zůstane bez jména a e-mailu; pokud ho chcete
+          Na stránce <b>Účet</b> (ikona vpravo nahoře v Receptech) smažete svá data i celý účet. Text zpětné vazby v appce zůstane bez jména a e-mailu; pokud ho chcete
           odstranit i z repozitáře týmu, napište nám přes Zpětnou vazbu.
         </p>
       </Section>
