@@ -23,7 +23,7 @@ export function shareText(r: ShareableRecipe): string {
   const head = [r.title, facts.filter(Boolean).join(" · ")];
   if (r.savings && r.savings.saved_kcal > 0) {
     const percent = savedPercent(r.savings.original_kcal, r.savings.saved_kcal);
-    head.push(`🥗 Odlehčeno: −${r.savings.saved_kcal} kcal na porci${percent ? ` (−${percent} %)` : ""}`);
+    head.push(`Odlehčeno: −${r.savings.saved_kcal} kcal na porci${percent ? ` (−${percent} %)` : ""}`);
   }
   const blocks = [head.join("\n")];
   if (r.ingredients.length) blocks.push(["Suroviny:", ...r.ingredients.map((i) => `• ${formatIngredient(i)}`)].join("\n"));

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { parseStreamed } from "../lib/llm/client.ts";
 import { normalizeLighten, normalizeSuggest } from "../lib/llm/normalize.ts";
-import { lightenUserPrompt } from "../lib/llm/prompts.ts";
+import { LIGHTEN_SYSTEM, RECALC_SYSTEM, SUGGEST_SYSTEM, lightenUserPrompt } from "../lib/llm/prompts.ts";
 import { LightenRequestSchema, LightenResponseSchema, LightenResultSchema, SuggestResponseSchema } from "../lib/llm/schemas.ts";
 import { STREAM_ERROR } from "../lib/llm/stream-protocol.ts";
 
@@ -102,4 +102,8 @@ test("Odlehči: prompt podle druhu vstupu", () => {
   assert.match(lightenUserPrompt({ recipe_text: "Guláš" }), /Guláš/);
   assert.match(lightenUserPrompt({ url: "https://a.cz/r", page_text: "Svíčková" }), /https:\/\/a\.cz\/r[\s\S]*Svíčková/);
   assert.match(lightenUserPrompt({ image: {} }), /fotce/);
+});
+
+test("každé zadání pro AI chce vykání", () => {
+  for (const prompt of [SUGGEST_SYSTEM, LIGHTEN_SYSTEM, RECALC_SYSTEM]) assert.match(prompt, /ve vykání.*„osolte“/);
 });

@@ -46,6 +46,7 @@ export function LightenResultView({
   // Čtečka i klávesnice pokračují od nadpisu výsledku, ne od zmizelého formuláře.
   useEffect(() => titleRef.current?.focus({ preventScroll: true }), []);
 
+  const renamed = result.original_title.trim() !== "" && result.original_title.trim().toLowerCase() !== result.title.trim().toLowerCase();
   const stale = off.length > 0;
   const original = result.original.kcal_per_serving;
   const saved = savedWithSwaps(result.substitutions, result.total_kcal_saved_per_serving, off);
@@ -73,6 +74,11 @@ export function LightenResultView({
         <h1 ref={titleRef} tabIndex={-1} className="h1 mt-1 outline-none">
           {result.title}
         </h1>
+        {renamed && (
+          <p className="text-muted mt-1.5 text-sm" data-testid="original-title">
+            Původně: {result.original_title}
+          </p>
+        )}
         <p className="text-muted mt-1.5 text-sm">
           {result.time_min ? `${result.time_min} min · ` : ""}stejné jídlo, {swapCount(result.substitutions.length - off.length)}
         </p>
