@@ -20,6 +20,8 @@ const nextConfig: NextConfig = {
         destination: "https://nutrimation.com/:path*",
         permanent: true,
       },
+      // Zrušený rozcestník; jeho hlavní funkce jsou pod záložkou Vaření.
+      { source: "/dalsi", destination: "/co-uvarim", permanent: true },
     ];
   },
   async headers() {

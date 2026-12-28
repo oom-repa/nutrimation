@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Bricolage_Grotesque, Figtree } from "next/font/google";
 import { cookies } from "next/headers";
 import "./globals.css";
 import { RepoProvider } from "@/lib/repo/provider";
@@ -10,6 +11,9 @@ import { currentUser } from "@/lib/auth";
 import { ensureDemoData } from "@/lib/demo-data";
 import { REF_COOKIE, cleanRef } from "@/lib/feedback";
 
+const figtree = Figtree({ subsets: ["latin", "latin-ext"], variable: "--font-figtree" });
+const bricolage = Bricolage_Grotesque({ subsets: ["latin", "latin-ext"], axes: ["opsz"], variable: "--font-bricolage" });
+
 export const metadata: Metadata = {
   title: { default: "Nutrimation", template: "%s · Nutrimation" },
   description: "Odlehčí jakýkoliv recept: vložte text, odkaz nebo fotku a AI vrátí zdravější verzi oblíbeného jídla s ušetřenými kaloriemi.",
@@ -20,7 +24,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#1f7a5a",
+  themeColor: "#17694D",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -31,7 +35,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // Stránky si data načítají až v prohlížeči, takže ukázková data stačí založit tady.
   if (user) await ensureDemoData(user, cleanRef((await cookies()).get(REF_COOKIE)?.value));
   return (
-    <html lang="cs">
+    <html lang="cs" className={`${figtree.variable} ${bricolage.variable}`}>
       <body>
         <RepoProvider user={user && { id: user.id, email: user.email }}>
           <ToastProvider>

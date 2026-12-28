@@ -1,13 +1,23 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { IconMic, IconX } from "./Icons";
+import { IconMic, IconThumbDown, IconThumbUp, IconX } from "./Icons";
 import { useToast } from "./Toast";
 import { KIND_LABELS, REASON_LABELS, type FeedbackInput } from "@/lib/feedback";
 import { installErrorCapture, rememberRef, sendFeedback } from "@/lib/feedback-client";
 
 type PanelKind = Exclude<FeedbackInput["kind"], "rating">;
 const AUTHOR_KEY = "nutrimation:feedback-author";
+const OPEN_EVENT = "nutrimation:open-feedback";
+
+/** Odkaz v textu nebo patičce, který otevře stejný panel jako boční tlačítko. */
+export function FeedbackLink({ className }: { className?: string }) {
+  return (
+    <button type="button" className={className} onClick={() => window.dispatchEvent(new Event(OPEN_EVENT))}>
+      Zpětná vazba
+    </button>
+  );
+}
 
 /** Tlačítko „Zpětná vazba“ na každé stránce (i pro nepřihlášené) a panel s formulářem. */
 export function FeedbackButton() {
@@ -16,6 +26,9 @@ export function FeedbackButton() {
   useEffect(() => {
     installErrorCapture();
     rememberRef();
+    const onOpen = () => setOpen(true);
+    window.addEventListener(OPEN_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_EVENT, onOpen);
   }, []);
 
   return (
@@ -24,7 +37,7 @@ export function FeedbackButton() {
         type="button"
         onClick={() => setOpen(true)}
         data-testid="feedback-button"
-        className="bg-ink/85 text-bg hover:bg-ink fixed top-1/2 right-0 z-40 origin-bottom-right -translate-y-1/2 -rotate-90 rounded-t-xl px-3 py-1.5 text-xs font-extrabold shadow-lg"
+        className="bg-ink-2 hover:bg-ink on-ink fixed top-1/2 right-0 z-30 origin-bottom-right -translate-y-1/2 -rotate-90 rounded-t-xl px-3 py-1.5 text-xs font-bold text-white before:absolute before:inset-x-0 before:-top-1.5 before:h-1.5"
       >
         Zpětná vazba
       </button>
@@ -70,18 +83,18 @@ function FeedbackPanel({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <div className="bg-ink/40 fixed inset-0 z-50 flex items-end justify-center sm:items-center" onClick={onClose}>
+    <div className="bg-ink/40 fixed inset-0 z-50 flex items-end justify-center sm:items-center" onClick={onClose} onKeyDown={(e) => e.key === "Escape" && onClose()}>
       <form
         role="dialog"
         aria-label="Zpětná vazba"
         onSubmit={submit}
         onClick={(e) => e.stopPropagation()}
-        className="bg-surface text-ink animate-pop flex w-full max-w-md flex-col gap-3 rounded-t-3xl p-5 shadow-xl sm:rounded-3xl"
+        className="bg-surface text-ink animate-pop flex w-full max-w-md flex-col gap-3 rounded-t-3xl p-5 sm:rounded-3xl"
         style={{ paddingBottom: "calc(1.25rem + env(safe-area-inset-bottom))" }}
       >
         <div className="flex items-center justify-between">
-          <h2 className="text-xl font-black">Zpětná vazba</h2>
-          <button type="button" aria-label="Zavřít" className="text-muted rounded-full p-1" onClick={onClose}>
+          <h2 className="h2">Zpětná vazba</h2>
+          <button type="button" aria-label="Zavřít" className="icon-btn text-muted -mr-2" onClick={onClose}>
             <IconX />
           </button>
         </div>
@@ -94,8 +107,8 @@ function FeedbackPanel({ onClose }: { onClose: () => void }) {
               role="radio"
               aria-checked={kind === k}
               onClick={() => setKind(k)}
-              className={`rounded-full border-2 px-3 py-2 text-sm font-bold ${
-                kind === k ? "border-tomato bg-tomato/10 text-tomato-dark" : "border-line"
+              className={`min-h-11 rounded-full border px-3 text-sm font-semibold ${
+                kind === k ? "border-ink bg-ink text-white" : "border-line hover:border-primary"
               }`}
             >
               {KIND_LABELS[k]}
@@ -120,7 +133,7 @@ function FeedbackPanel({ onClose }: { onClose: () => void }) {
               aria-label={dictation.listening ? "Zastavit diktování" : "Diktovat"}
               aria-pressed={dictation.listening}
               onClick={dictation.toggle}
-              className={`absolute right-2 bottom-3 rounded-full p-2 ${dictation.listening ? "bg-tomato listening text-white" : "text-muted hover:text-ink"}`}
+              className={`icon-btn absolute right-1.5 bottom-3 ${dictation.listening ? "bg-primary listening text-white" : "text-muted hover:text-ink"}`}
             >
               <IconMic width={22} height={22} />
             </button>
@@ -128,7 +141,7 @@ function FeedbackPanel({ onClose }: { onClose: () => void }) {
         </div>
 
         <label>
-          <span className="label">Kdo jste (nepovinné)</span>
+          <span className="field-label">Kdo jste (nepovinné)</span>
           <input
             className="input"
             placeholder="Jméno nebo e-mail pro potvrzení"
@@ -236,16 +249,16 @@ export function ThumbsRating({
     }
   }
 
-  const muted = dark ? "text-bg/70" : "text-muted";
+  const muted = dark ? "text-on-ink-muted" : "text-muted";
   const pill = (active: boolean) =>
-    `rounded-full border-2 px-3 py-1.5 text-sm font-bold ${
-      active ? "border-tomato bg-tomato/10 text-tomato" : dark ? "border-bg/20" : "border-line"
+    `inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border px-3 text-sm font-semibold ${
+      active ? "border-primary bg-primary text-white" : dark ? "border-[#4b6185]" : "border-line hover:border-primary"
     }`;
 
   if (sent) {
     return (
-      <p className={`text-sm font-bold ${muted}`} data-testid={`rating-sent-${topic}`}>
-        {rating === 1 ? "👍" : "👎"} Díky za hodnocení
+      <p className={`text-sm font-semibold ${muted}`} data-testid={`rating-sent-${topic}`}>
+        Díky za hodnocení
       </p>
     );
   }
@@ -253,12 +266,12 @@ export function ThumbsRating({
   return (
     <div className="flex flex-col gap-2" data-testid={`rating-${topic}`}>
       <div className="flex flex-wrap items-center gap-2">
-        <span className={`text-sm font-bold ${muted}`}>{question}</span>
+        <span className={`mr-1 text-sm font-semibold ${muted}`}>{question}</span>
         <button type="button" aria-label="Palec nahoru" aria-pressed={rating === 1} className={pill(rating === 1)} onClick={() => setRating(1)}>
-          👍
+          <IconThumbUp width={20} height={20} />
         </button>
         <button type="button" aria-label="Palec dolů" aria-pressed={rating === -1} className={pill(rating === -1)} onClick={() => setRating(-1)}>
-          👎
+          <IconThumbDown width={20} height={20} />
         </button>
       </div>
       {rating !== null && (
@@ -274,8 +287,9 @@ export function ThumbsRating({
           )}
           <div className="flex gap-2">
             <input
-              className={`input py-2 text-sm ${dark ? "bg-bg/10 text-bg border-bg/20" : ""}`}
+              className={`input min-h-11 min-w-0 py-2 text-sm ${dark ? "bg-ink placeholder:text-on-ink-muted border-[#4b6185] text-white" : ""}`}
               placeholder="Chcete něco dodat? (nepovinné)"
+              aria-label="Komentář k hodnocení"
               value={note}
               onChange={(e) => setNote(e.target.value)}
               maxLength={500}

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DemoLoginButtons } from "@/components/DemoLogin";
+import { IconChevronLeft } from "@/components/Icons";
 import { RegenerateDemoButton } from "@/components/RegenerateDemo";
 import { currentUser } from "@/lib/auth";
 import { isDemoEmail } from "@/lib/demo-account-public";
@@ -10,21 +11,22 @@ export const metadata: Metadata = { title: "O testovací verzi" };
 // Stejný text je v README, sekce „Testovací verze“. Při změně upravit obojí.
 const TRY = [
   "Založte si účet. Pro začátek v něm najdete pár ukázkových receptů.",
-  "V „Odlehčit“ vložte vlastní recept jako text, potom zkuste odkaz z webu a fotku z kuchařky.",
-  "Podívejte se na ušetřené kalorie a tabulku náhrad. Uvařili byste to takhle?",
+  "V „Odlehčit“ vložte do pole vlastní recept, potom zkuste odkaz z webu a fotku z kuchařky.",
+  "Podívejte se na ušetřené kalorie a na to, co se vyměnilo. Uvařili byste to takhle? Výměnu, kterou nechcete, vypněte a recept přepočítejte.",
   "Recept uložte a suroviny pošlete do Nákupu.",
   "Uvařte ho, třeba krok po kroku nahlas, a po dovaření dejte palec nahoru, nebo dolů.",
 ];
 
 const WORKS = [
   "Odlehčení receptu (hlavní funkce): napíšete název jídla nebo vložíte text, odkaz či fotku a AI (Claude) vrátí týž recept v lehčí verzi. Z názvu se vezme běžná receptura.",
-  "Savings Badge: ušetřené kalorie na porci i na celý recept a procento úspory.",
-  "Tabulka náhrad s dopadem na chuť, srovnání surovin, bílkovin, tuků a sacharidů a postup odlehčené verze.",
-  "„Malá změna, velká proměna“: kolik by úspora udělala za rok, když jídlo jíte 1–7× týdně.",
+  "Ušetřené kalorie na porci, procento úspory a pruh, který porovná novou a původní porci.",
+  "Přehled výměn s dopadem na chuť, suroviny s označením vyměněných, bílkoviny, tuky, sacharidy a postup.",
+  "Vypnutí výměny, kterou nechcete: úspora se přepočítá hned, suroviny a postup po klepnutí na „Přepočítat recept“ (počítá se do denního stropu AI).",
+  "„Malá změna, velká proměna“: kolik by úspora udělala za rok, když jídlo uvaříte 1×, 2×, 3× nebo 5× týdně.",
   "Volba počtu porcí s přepočtem surovin, suroviny jedním klikem do nákupního seznamu, uložení do Mých receptů.",
   "Historie: posledních 30 odlehčení se pamatuje samo, i neuložená.",
   "Sdílení receptu jako textu; příjemce nepotřebuje účet.",
-  "Navíc (v menu Další): rychlovka ze spíže, spíž a vaření krok po kroku nahlas.",
+  "Navíc: v záložce Vaření rychlovka ze spíže a spíž, u každého receptu vaření krok po kroku nahlas.",
 ];
 
 const MISSING = [
@@ -40,12 +42,12 @@ const MISSING = [
 export default async function AboutDemoPage() {
   const user = await currentUser();
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-col gap-4 px-5 py-8">
+    <main className={`mx-auto flex w-full max-w-2xl flex-col gap-4 ${user ? "" : "px-5 py-8"}`}>
       <header>
-        <Link href={user ? "/odlehci" : "/"} className="text-muted text-sm underline">
-          ← {user ? "Zpět do appky" : "Úvodní stránka"}
+        <Link href={user ? "/odlehci" : "/"} className="text-primary inline-flex min-h-11 items-center gap-1 text-[15px] font-semibold">
+          <IconChevronLeft width={18} height={18} /> {user ? "Zpět do appky" : "Úvodní stránka"}
         </Link>
-        <h1 className="h1 mt-3">O testovací verzi</h1>
+        <h1 className="h1 mt-1">O testovací verzi</h1>
         <p className="mt-2">
           Nutrimation odlehčí jakýkoliv recept: vložíte text, odkaz nebo fotku a dostanete zdravější verzi oblíbeného jídla
           s přehledem ušetřených kalorií, nutričními hodnotami a nákupním seznamem. Navíc umí navrhnout jídlo ze spíže
@@ -53,21 +55,21 @@ export default async function AboutDemoPage() {
         </p>
       </header>
 
-      <section className="card bg-butter-soft text-sm">
-        <h2 className="text-lg font-black">Testovací provoz</h2>
+      <section className="bg-peach-soft rounded-[18px] p-4 text-[15px]">
+        <h2 className="h2">Testovací provoz</h2>
         <p className="mt-2">
           Appka se teprve zkouší. Může být chvíli nedostupná a data můžeme kdykoliv smazat, důležité recepty si proto nechte i jinde.
           Chyby a nápady pište přes tlačítko <b>Zpětná vazba</b> na pravém okraji každé stránky. Každý účet vidí jen svá data;
           ukázkový účet je společný a každou noc se vrací do výchozího stavu.
         </p>
-        <Link href="/udaje" className="mt-2 inline-block font-bold underline">
+        <Link href="/udaje" className="mt-1 inline-flex min-h-11 items-center font-bold underline">
           Co se ukládá a kam se to posílá
         </Link>
       </section>
 
       <section className="card">
-        <h2 className="text-lg font-black">Co vyzkoušet</h2>
-        <ol className="mt-2 list-decimal pl-5 text-sm">
+        <h2 className="h2">Co vyzkoušet</h2>
+        <ol className="mt-2 list-decimal pl-5 text-[15px]">
           {TRY.map((t) => (
             <li key={t}>{t}</li>
           ))}
@@ -75,8 +77,8 @@ export default async function AboutDemoPage() {
       </section>
 
       <section className="card">
-        <h2 className="text-lg font-black">Co funguje</h2>
-        <ul className="mt-2 list-disc pl-5 text-sm">
+        <h2 className="h2">Co funguje</h2>
+        <ul className="mt-2 list-disc pl-5 text-[15px]">
           {WORKS.map((t) => (
             <li key={t}>{t}</li>
           ))}
@@ -84,8 +86,8 @@ export default async function AboutDemoPage() {
       </section>
 
       <section className="card">
-        <h2 className="text-lg font-black">Co zatím chybí</h2>
-        <ul className="mt-2 list-disc pl-5 text-sm">
+        <h2 className="h2">Co zatím chybí</h2>
+        <ul className="mt-2 list-disc pl-5 text-[15px]">
           {MISSING.map((t) => (
             <li key={t}>{t}</li>
           ))}
@@ -94,7 +96,7 @@ export default async function AboutDemoPage() {
 
       {user && isDemoEmail(user.email) && (
         <section className="card flex flex-col gap-2">
-          <h2 className="text-lg font-black">Vrátit ukázkový účet do výchozího stavu</h2>
+          <h2 className="h2">Vrátit ukázkový účet do výchozího stavu</h2>
           <p className="text-muted text-sm">
             Smaže recepty, historii odlehčení, spíž a nákupní seznam ukázkového účtu a nahraje výchozí ukázku znovu, s daty k dnešku.
           </p>

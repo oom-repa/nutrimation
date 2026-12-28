@@ -18,12 +18,12 @@ export function AccountView({ email, name, verified, demo }: { email: string; na
       <div className="flex flex-col gap-4">
         <section className="card flex flex-col gap-3">
           <p>
-            <span className="label">E-mail</span>
+            <span className="text-muted block text-[13px] font-semibold">E-mail</span>
             <b className="break-all">{email}</b>
           </p>
           {!verified && (
             <>
-              <p className="bg-butter-soft rounded-2xl p-3 text-sm">
+              <p className="bg-peach-soft rounded-2xl p-3 text-sm">
                 E-mail ještě není potvrzený. Bez potvrzení nejde odlehčovat recepty ani navrhovat jídla.
               </p>
               <ResendVerification email={email} />
@@ -47,9 +47,14 @@ export function AccountView({ email, name, verified, demo }: { email: string; na
             <DeleteAccount />
           </>
         )}
-        <Link href="/udaje" className="text-muted text-center text-sm underline">
-          Zpracování údajů
-        </Link>
+        <nav aria-label="O appce" className="text-primary flex flex-wrap justify-center gap-x-6 text-[15px] font-semibold underline underline-offset-2">
+          <Link href="/o-demu" className="flex min-h-11 items-center">
+            O testovací verzi
+          </Link>
+          <Link href="/udaje" className="flex min-h-11 items-center">
+            Zpracování údajů
+          </Link>
+        </nav>
       </div>
     </>
   );
@@ -83,7 +88,7 @@ function ChangePassword() {
 
   return (
     <form onSubmit={submit} className="card flex flex-col gap-3">
-      <h2 className="text-lg font-black">Změna hesla</h2>
+      <h2 className="h2">Změna hesla</h2>
       <PasswordField name="current" label="Současné heslo" />
       <PasswordField name="new" label="Nové heslo (aspoň 8 znaků)" isNew />
       <FormError>{error}</FormError>
@@ -113,7 +118,7 @@ function DeleteData() {
 
   return (
     <section className="card flex flex-col gap-3">
-      <h2 className="text-lg font-black">Začít znovu</h2>
+      <h2 className="h2">Začít znovu</h2>
       <p className="text-muted text-sm">Smaže recepty, historii odlehčení, spíž a nákupní seznam. Účet zůstane.</p>
       <button type="button" className="btn-secondary" disabled={pending} onClick={run} data-testid="delete-data">
         {pending ? "Mažu…" : "Smazat moje data"}
@@ -150,7 +155,7 @@ function DeleteAccount() {
 
   return (
     <form onSubmit={submit} className="card border-danger/40 flex flex-col gap-3" data-testid="delete-account">
-      <h2 className="text-lg font-black">Smazat účet</h2>
+      <h2 className="h2">Smazat účet</h2>
       <p className="text-muted text-sm">
         Smaže účet i všechna data. Text zpětné vazby, kterou jste poslali, zůstane bez vašeho jména a e-mailu.
       </p>

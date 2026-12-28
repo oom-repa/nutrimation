@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import type { ReactNode } from "react";
 import { DemoLoginButtons } from "@/components/DemoLogin";
+import { FeedbackLink } from "@/components/Feedback";
+import { IconArrowRight, IconCart, IconFridge, IconSpeaker } from "@/components/Icons";
+import { DemoPicker, type DemoDish } from "@/components/landing/DemoPicker";
 import { LogoMark } from "@/components/Logo";
 import { currentUser } from "@/lib/auth";
+import { DEMO_HISTORY } from "@/lib/demo-seed";
 
 export const metadata: Metadata = { title: { absolute: "Nutrimation – odlehčené recepty" } };
 
@@ -13,144 +18,206 @@ export default async function Home() {
   return <Landing />;
 }
 
-const STEPS = [
-  { n: 1, title: "Vložte recept", text: "Text, odkaz nebo jednoduše fotku receptu. Jakýkoliv formát." },
-  { n: 2, title: "AI ho během chvilky rozebere", text: "Najde lehčí alternativy surovin a upraví postup, aby chuť zůstala." },
-  { n: 3, title: "Získáte zdravější verzi", text: "S odznakem ušetřených kalorií, nutričními hodnotami a nákupním seznamem." },
-];
+const DISHES: DemoDish[] = [
+  { short: "Kuřecí penne", find: "penne", title: "Stejné penne, lehčí omáčka" },
+  { short: "Řízek", find: "řízek" },
+  { short: "Guláš", find: "guláš" },
+  { short: "Palačinky", find: "palačinky" },
+].flatMap(({ short, find, title }) => {
+  const result = DEMO_HISTORY.find((h) => h.result.title.includes(find))?.result;
+  if (!result) return [];
+  return [
+    {
+      short,
+      from: result.original_title,
+      title: title ?? result.title,
+      original: result.original.kcal_per_serving,
+      lightened: result.lightened.kcal_per_serving,
+      swaps: result.substitutions.map((s) => ({ from: s.original, to: s.replacement, kcal: s.kcal_saved_per_serving })),
+    },
+  ];
+});
 
-const EXTRAS = [
-  { emoji: "🥕", title: "Rychlovka ze spíže", text: "Co uvařit z toho, co máte doma." },
-  { emoji: "🔊", title: "Vaření nahlas", text: "Čte kroky a poslouchá na „další“." },
-  { emoji: "🛒", title: "Nákupní seznam", text: "Suroviny odlehčené verze jedním klikem." },
+const STEPS = [
+  { title: "Vložte recept", text: "Název jídla, text, odkaz z webu nebo fotka z kuchařky. V jakékoliv podobě." },
+  { title: "AI najde lehčí suroviny", text: "Vymění jen to, co má smysl, upraví postup a u každé výměny řekne, co udělá s chutí." },
+  { title: "Uvařte lehčí verzi", text: "Dostanete ušetřené kalorie, nutriční hodnoty a nákupní seznam na jedno klepnutí." },
 ];
 
 const COMPARE = [
-  ["Kdy pomáhá", "Až po jídle: zapisujete, co jste snědli", "Před vařením: upraví recept"],
-  ["Oblíbená jídla", "Musíte je sami měnit nebo vynechat", "Zůstávají, mění se jen složení"],
-  ["Výstup", "Součty kalorií", "Lehčí recept, úspora kalorií, nákup"],
+  ["Kdy pomáhá", "Až po jídle", "Před vařením"],
+  ["Oblíbená jídla", "Musíte je měnit sami", "Zůstávají, mění se jen suroviny"],
+  ["Co dostanete", "Součet kalorií", "Lehčí recept, úsporu a nákupní seznam"],
 ];
+
+const EXTRAS = [
+  { Icon: IconFridge, title: "Rychlovka ze spíže", text: "Řekněte, co máte doma, a dostanete pár receptů, které z toho uvaříte." },
+  { Icon: IconSpeaker, title: "Vaření nahlas", text: "Appka čte kroky a na „další“ se posune. Ruce od těsta nechte na těstě." },
+  { Icon: IconCart, title: "Nákupní seznam", text: "Suroviny lehčí verze pošlete do seznamu jedním klepnutím." },
+];
+
+const WRAP = "mx-auto max-w-[1120px] px-6";
+const HALVES = "grid grid-cols-[repeat(auto-fit,minmax(min(440px,100%),1fr))] items-center";
+const THIRDS = "grid grid-cols-[repeat(auto-fit,minmax(min(280px,100%),1fr))]";
+
+function H2({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return <h2 className={`display text-[clamp(28px,3.4vw,40px)] leading-[1.1] font-extrabold ${className}`}>{children}</h2>;
+}
+
+function BigNumber({ value, label }: { value: string; label: string }) {
+  return (
+    <p>
+      <span className="display text-primary-dark block text-[clamp(32px,3.8vw,48px)] leading-none font-extrabold whitespace-nowrap">{value}</span>
+      <span className="font-semibold">{label}</span>
+    </p>
+  );
+}
 
 function Landing() {
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col gap-8 px-5 py-10">
-      <header className="text-center">
-        <LogoMark size={88} className="mx-auto mb-2" />
-        <p className="bg-butter-soft mx-auto mb-2 w-fit rounded-full px-3 py-1 text-xs font-extrabold">Testovací verze</p>
-        <h1 className="text-4xl font-black tracking-tight sm:text-5xl">Nutrimation</h1>
-        <p className="mt-3 text-2xl font-black">Odlehčíme jakýkoliv recept.</p>
-        <p className="text-muted mx-auto mt-2 max-w-xl">
-          Vložte svůj oblíbený recept a AI vám vrátí jeho zdravější verzi: stejné jídlo, chytřejší suroviny, méně kalorií. Bez
-          diet a bez vzdání se toho, co máte rádi.
-        </p>
-        <p className="mx-auto mt-3 max-w-xl text-sm font-bold">
-          Zkoušíme to s prvními lidmi. Založte si účet, vložte vlastní recept a napište nám, co nesedí.
-        </p>
-        <div className="mx-auto mt-6 flex max-w-md flex-col gap-3">
-          <Link href="/auth/sign-up" className="btn-primary">
-            Založit účet
-          </Link>
-          <DemoLoginButtons />
-          <p className="text-sm">
-            Už účet máte?{" "}
-            <Link href="/auth/sign-in" className="font-bold underline">
-              Přihlaste se
-            </Link>
+    <div className="text-[17px] leading-normal">
+      <header className="border-line bg-bg sticky top-0 z-20 border-b">
+        <div className={`${WRAP} flex items-center justify-between gap-3 py-2.5 max-[400px]:px-4`}>
+          <p className="flex items-center gap-2.5">
+            <LogoMark size={34} />
+            <span className="display text-[22px] font-bold max-[560px]:sr-only">Nutrimation</span>
+            <span className="border-line bg-surface text-muted rounded-full border px-2.5 py-1 text-xs font-semibold max-[560px]:hidden">Testovací verze</span>
           </p>
+          <nav aria-label="Účet" className="flex items-center gap-2">
+            <Link href="/auth/sign-in" className="hover:text-primary flex min-h-11 items-center px-3.5 text-[15px] font-bold max-[400px]:px-2">
+              Přihlásit se
+            </Link>
+            <Link href="/auth/sign-up" className="btn-primary btn-sm px-[18px] text-[15px]">
+              Založit účet
+            </Link>
+          </nav>
         </div>
       </header>
 
-      <section aria-label="Ukázka výsledku" className="card from-basil-soft to-peach-soft bg-gradient-to-br">
-        <p className="label">Ukázka: smetanové kuřecí penne</p>
-        <div className="mt-1 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="text-basil text-5xl font-black leading-none">−225 kcal</p>
-            <p className="text-sm font-bold">na porci · 890 → 665 kcal · o 25 % méně</p>
-          </div>
-          <span className="rounded-full bg-white/70 px-3 py-1 text-xs font-extrabold" aria-hidden>
-            🏅 Savings Badge
-          </span>
-        </div>
-        <ul className="mt-3 flex flex-col gap-1 text-sm">
-          <li>
-            <b>250 ml 30% smetany</b> → <b className="text-basil">250 ml 12% smetany</b>
-          </li>
-          <li>
-            <b>50 g másla</b> → <b className="text-basil">1 lžíce olivového oleje</b>
-          </li>
-          <li>
-            <b>100 g parmazánu</b> → <b className="text-basil">50 g parmazánu, víc bylinek</b>
-          </li>
-        </ul>
-        <p className="text-muted mt-2 text-xs">Ukázková čísla; v appce jsou odhady AI pro váš recept.</p>
-      </section>
-
-      <section aria-label="Jak to funguje">
-        <h2 className="mb-3 text-center text-2xl font-black">Jak Nutrimation funguje</h2>
-        <ol className="grid gap-3 sm:grid-cols-3">
-          {STEPS.map((s) => (
-            <li key={s.n} className="card">
-              <p className="text-tomato text-4xl font-black">{s.n}</p>
-              <h3 className="mt-1 text-lg font-black">{s.title}</h3>
-              <p className="text-muted mt-1 text-sm">{s.text}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section aria-label="Malá změna, velká proměna" className="card text-center">
-        <h2 className="text-2xl font-black">Malá změna, velká proměna</h2>
-        <p className="text-muted mx-auto mt-1 max-w-lg">
-          Úspora kolem 300 kcal denně, bez radikální diety a bez vzdání se oblíbených jídel, znamená za rok přibližně
-        </p>
-        <p className="text-basil mt-2 text-6xl font-black">−10 kg</p>
-        <p className="text-muted mt-1 text-xs">Orientační hodnota, ne lékařská předpověď.</p>
-      </section>
-
-      <section aria-label="Srovnání s deníky kalorií" className="card overflow-x-auto">
-        <h2 className="mb-2 text-xl font-black">Ne další deník kalorií</h2>
-        <table className="w-full min-w-[30rem] text-sm">
-          <thead>
-            <tr className="text-muted border-line border-b text-left text-xs uppercase">
-              <th className="py-2 pr-2"></th>
-              <th className="py-2 pr-2">Kalorické deníky</th>
-              <th className="text-tomato py-2">Nutrimation</th>
-            </tr>
-          </thead>
-          <tbody>
-            {COMPARE.map(([k, a, b]) => (
-              <tr key={k} className="border-line border-b last:border-0">
-                <td className="py-2 pr-2 font-bold">{k}</td>
-                <td className="text-muted py-2 pr-2">{a}</td>
-                <td className="py-2 font-bold">{b}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
-
-      <section aria-label="Navíc">
-        <h2 className="text-muted mb-2 text-center text-sm font-extrabold uppercase">A k tomu navíc</h2>
-        <div className="grid gap-3 sm:grid-cols-3">
-          {EXTRAS.map((f) => (
-            <div key={f.title} className="card py-3">
-              <p className="font-black">
-                <span aria-hidden>{f.emoji}</span> {f.title}
-              </p>
-              <p className="text-muted text-sm">{f.text}</p>
+      <main>
+        <section className={`${WRAP} ${HALVES} gap-12 pt-10 pb-18`}>
+          <div className="flex min-w-0 flex-col gap-5">
+            <h1 className="display text-[clamp(40px,5.4vw,68px)] leading-[1.02] font-extrabold tracking-[-0.03em] text-balance">
+              Vaše oblíbené jídlo. Jen lehčí.
+            </h1>
+            <p className="text-muted-strong max-w-[30em] text-[19px]">
+              Vložte recept, odkaz nebo fotku. Nutrimation vymění pár surovin, zachová chuť a ukáže, kolik kalorií ušetříte. Bez
+              diet a bez počítání.
+            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              <Link href="/auth/sign-up" className="btn-primary min-h-14 rounded-2xl px-[26px] text-lg">
+                Odlehčit můj recept
+              </Link>
+              <DemoLoginButtons
+                label="Jen se podívat na ukázkový účet"
+                className="text-primary hover:text-primary-dark min-h-14 px-3 text-left text-base font-bold underline underline-offset-2 disabled:opacity-50"
+              />
             </div>
-          ))}
-        </div>
-      </section>
+            <p className="text-muted text-sm">
+              Appka je v testování s prvními uživateli. Vložte vlastní recept a napište nám, co nefunguje.
+            </p>
+          </div>
+          <DemoPicker dishes={DISHES} />
+        </section>
 
-      <footer className="text-muted flex justify-center gap-4 text-sm">
-        <Link href="/o-demu" className="underline">
-          O testovací verzi
-        </Link>
-        <Link href="/udaje" className="underline">
-          Zpracování údajů
-        </Link>
+        <section className="border-line bg-surface border-y">
+          <div className={`${WRAP} flex flex-col gap-8 py-16`}>
+            <H2>Tři kroky, žádné počítání</H2>
+            <ol className={`${THIRDS} gap-8`}>
+              {STEPS.map((s, i) => (
+                <li key={s.title} className="flex flex-col gap-2">
+                  <span className="display text-peach-dark text-[44px] leading-none font-extrabold" aria-hidden>
+                    {i + 1}
+                  </span>
+                  <h3 className="text-xl font-bold">{s.title}</h3>
+                  <p className="text-muted-strong">{s.text}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        <section className={`${WRAP} ${HALVES} gap-12 py-18`}>
+          <div className="flex min-w-0 flex-col gap-4">
+            <H2>Pomáhá před vařením, ne až po jídle</H2>
+            <p className="text-muted-strong max-w-[30em]">
+              Kalorický deník vám řekne, co jste snědli. Nutrimation změní recept dřív, než zapnete plotnu.
+            </p>
+          </div>
+          <div className="border-line bg-surface min-w-0 overflow-x-auto rounded-[20px] border" role="region" aria-label="Srovnání s kalorickými deníky" tabIndex={0}>
+            <table className="w-full min-w-[440px] border-separate border-spacing-0 text-left text-base [&_tr:not(:last-child)>*]:border-b [&_td]:border-line [&_td]:p-4 [&_th]:border-line [&_th]:p-4">
+              <thead className="[&_tr>*]:border-b">
+                <tr>
+                  <td className="w-[26%]" />
+                  <th scope="col" className="text-muted w-[34%] font-bold">
+                    Kalorické deníky
+                  </th>
+                  <th scope="col" className="bg-primary-soft text-primary-dark w-[40%] font-bold">
+                    Nutrimation
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {COMPARE.map(([what, diary, us]) => (
+                  <tr key={what}>
+                    <th scope="row" className="text-muted font-semibold">
+                      {what}
+                    </th>
+                    <td>{diary}</td>
+                    <td className="bg-primary-soft font-bold">{us}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section className="bg-primary-soft">
+          <div className={`${WRAP} ${HALVES} gap-8 py-16`}>
+            <div className="flex flex-col gap-3">
+              <H2 className="text-primary-dark">Malá změna, velká proměna</H2>
+              <p className="max-w-[30em]">Jedna lehčí večeře nic nezmění. Stejná úspora den co den už ano.</p>
+              <p className="text-muted-strong text-sm">Orientační hodnota, ne lékařské doporučení.</p>
+            </div>
+            <div className="flex flex-wrap items-center gap-x-7 gap-y-5">
+              <BigNumber value="−300 kcal" label="denně" />
+              <IconArrowRight width={32} height={32} strokeWidth={2.2} className="text-primary-dark" />
+              <BigNumber value="asi 10 kg" label="za rok" />
+            </div>
+          </div>
+        </section>
+
+        <section className={`${WRAP} flex flex-col gap-8 py-18`}>
+          <H2>A když už vaříte</H2>
+          <ul className={`${THIRDS} gap-4`}>
+            {EXTRAS.map(({ Icon, title, text }) => (
+              <li key={title} className="card flex flex-col gap-2.5 rounded-[20px] p-6">
+                <Icon width={28} height={28} className="text-primary" />
+                <h3 className="text-xl font-bold">{title}</h3>
+                <p className="text-muted-strong">{text}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className={`${WRAP} pb-18`}>
+          <div className="bg-ink on-ink flex flex-wrap items-center justify-between gap-6 rounded-[28px] p-[clamp(28px,5vw,56px)] text-white">
+            <div className="flex flex-[1_1_360px] flex-col gap-2 max-[560px]:flex-auto">
+              <H2>Který recept odlehčíme jako první?</H2>
+              <p className="text-on-ink-muted">Založte si účet, vložte recept a uvidíte výsledek během chvilky.</p>
+            </div>
+            <Link href="/auth/sign-up" className="btn-peach min-h-14 rounded-2xl px-[26px] text-lg">
+              Odlehčit můj recept
+            </Link>
+          </div>
+        </section>
+      </main>
+
+      <footer className={`${WRAP} text-primary flex flex-wrap gap-x-6 gap-y-2 pb-10 text-[15px] [&>*]:flex [&>*]:min-h-11 [&>*]:items-center [&>*]:underline [&>*]:underline-offset-2`}>
+        <Link href="/o-demu">O testovací verzi</Link>
+        <Link href="/udaje">Zpracování údajů</Link>
+        <FeedbackLink />
       </footer>
-    </main>
+    </div>
   );
 }

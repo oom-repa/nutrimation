@@ -1,11 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { IconArrowLeft } from "@/components/Icons";
-import { PageHeader } from "@/components/PageHeader";
 import { useToast } from "@/components/Toast";
+import { TopBar } from "@/components/TopBar";
 import { useRepo } from "@/lib/repo/provider";
 import { detectTimerSeconds } from "@/lib/timer-detect";
 import type { Ingredient } from "@/lib/types";
@@ -69,18 +67,17 @@ export function NewRecipeForm() {
 
   return (
     <>
-      <Link href="/kucharka" className="btn-ghost btn-sm -ml-3 mb-2">
-        <IconArrowLeft width={18} height={18} /> Moje recepty
-      </Link>
-      <PageHeader title="Nový recept" subtitle="Ručně založený recept do Mých receptů." />
-      <form onSubmit={submit} className="card flex flex-col gap-3">
+      <TopBar label="Moje recepty" onBack={() => router.push("/kucharka")} />
+      <h1 className="h1 mt-1">Nový recept</h1>
+      <p className="text-muted mt-1 mb-4 text-sm">Ručně založený recept do Mých receptů.</p>
+      <form onSubmit={submit} className="card flex flex-col gap-4">
         <label>
-          <span className="label">Název</span>
+          <span className="field-label">Název</span>
           <input className="input" required maxLength={300} value={title} onChange={(e) => setTitle(e.target.value)} />
         </label>
         <div className="grid grid-cols-3 gap-2">
           <label>
-            <span className="label">Porce</span>
+            <span className="field-label">Porce</span>
             <input
               className="input"
               type="number"
@@ -91,16 +88,16 @@ export function NewRecipeForm() {
             />
           </label>
           <label>
-            <span className="label">Minut</span>
+            <span className="field-label">Minut</span>
             <input className="input" type="number" min={0} value={time} onChange={(e) => setTime(e.target.value)} />
           </label>
           <label>
-            <span className="label">kcal/porci</span>
+            <span className="field-label">kcal/porci</span>
             <input className="input" type="number" min={0} value={kcal} onChange={(e) => setKcal(e.target.value)} />
           </label>
         </div>
         <label>
-          <span className="label">Ingredience (jedna na řádek, např. „200 g rýže“)</span>
+          <span className="field-label">Suroviny (jedna na řádek, např. „200 g rýže“)</span>
           <textarea
             className="input min-h-32"
             required
@@ -109,10 +106,10 @@ export function NewRecipeForm() {
           />
         </label>
         <label>
-          <span className="label">Postup (jeden krok na řádek)</span>
+          <span className="field-label">Postup (jeden krok na řádek)</span>
           <textarea className="input min-h-40" required value={steps} onChange={(e) => setSteps(e.target.value)} />
         </label>
-        <p className="text-muted text-xs">Kroky s časem („vař 10 minut“) dostanou v režimu vaření časovač automaticky.</p>
+        <p className="text-muted text-[13px]">Kroky s časem („vařte 10 minut“) dostanou v režimu vaření časovač automaticky.</p>
         <button className="btn-primary" disabled={busy}>
           {busy ? "Ukládám…" : "Uložit recept"}
         </button>

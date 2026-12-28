@@ -1,4 +1,4 @@
-import type { LightenResponse, SuggestResponse } from "./schemas.ts";
+import type { LightenResult, SuggestResponse } from "./schemas.ts";
 
 // Úprava výstupu modelu na rozumné hodnoty (schéma pro model číselná omezení nemá).
 
@@ -23,12 +23,12 @@ export function normalizeSuggest(result: SuggestResponse, servings: number): Sug
 }
 
 const grams = (n: number) => Math.max(0, Math.round(n));
-function nutrition(n: LightenResponse["original"]["nutrition"]) {
+function nutrition(n: LightenResult["original"]["nutrition"]) {
   return { protein_g: grams(n.protein_g), fat_g: grams(n.fat_g), carbs_g: grams(n.carbs_g) };
 }
 
 /** Celková úspora = rozdíl kcal/porci, pokud ho model spočítal jinak než součet náhrad. */
-export function normalizeLighten(result: LightenResponse): LightenResponse {
+export function normalizeLighten(result: LightenResult): LightenResult {
   const original = nonNegative(result.original.kcal_per_serving);
   const lightened = nonNegative(result.lightened.kcal_per_serving);
   const diff = original - lightened;
@@ -39,6 +39,7 @@ export function normalizeLighten(result: LightenResponse): LightenResponse {
     original: { ...result.original, kcal_per_serving: original, nutrition: nutrition(result.original.nutrition) },
     lightened: {
       ...result.lightened,
+      ingredients: result.lightened.ingredients.map((i) => ({ ...i, replaces: i.replaces?.trim() || null })),
       kcal_per_serving: lightened,
       nutrition: nutrition(result.lightened.nutrition),
       steps: steps(result.lightened.steps),

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
+import { IconThumbDown, IconThumbUp } from "@/components/Icons";
 import { PageHeader } from "@/components/PageHeader";
 import { totalLimit } from "@/lib/ai-limit";
 import { currentUser } from "@/lib/auth";
@@ -29,7 +30,7 @@ export default async function OverviewPage() {
       </div>
       <Table
         title="Účty"
-        head={["E-mail", "Od", "Přišel z", "Odlehčení", "Recepty", "Dovařeno", "👍", "👎", "AI"]}
+        head={["E-mail", "Od", "Přišel z", "Odlehčení", "Recepty", "Dovařeno", <IconThumbUp key="up" width={16} height={16} aria-hidden={false} role="img" aria-label="Palec nahoru" />, <IconThumbDown key="down" width={16} height={16} aria-hidden={false} role="img" aria-label="Palec dolů" />, "AI"]}
         rows={accounts.map((a) => [
           a.verified ? a.email : `${a.email} (nepotvrzený)`,
           a.registered,
@@ -42,7 +43,7 @@ export default async function OverviewPage() {
           a.ai_calls,
         ])}
       />
-      <p className="text-muted mt-3 text-xs">
+      <p className="text-muted mt-3 text-[13px]">
         Odlehčení se počítá z historie (nejvýš 30 posledních, smazaná chybí). „Dovařeno“ = kolikrát člověk po vaření odpověděl na „Povedlo se?“.
       </p>
     </>
@@ -52,24 +53,24 @@ export default async function OverviewPage() {
 function Stat({ label, value }: { label: string; value: number }) {
   return (
     <div className="card py-3">
-      <dt className="text-muted text-xs font-bold">{label}</dt>
-      <dd className="text-3xl font-black">{value}</dd>
+      <dt className="text-muted text-[13px] font-semibold">{label}</dt>
+      <dd className="display text-3xl font-bold">{value}</dd>
     </div>
   );
 }
 
-function Table({ title, head, rows }: { title: string; head: string[]; rows: ReactNode[][] }) {
+function Table({ title, head, rows }: { title: string; head: ReactNode[]; rows: ReactNode[][] }) {
   return (
     <section className="card overflow-x-auto">
-      <h2 className="mb-2 text-lg font-black">{title}</h2>
+      <h2 className="h2 mb-2">{title}</h2>
       {rows.length === 0 ? (
         <p className="text-muted text-sm">Zatím nic.</p>
       ) : (
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-muted text-left text-xs">
-              {head.map((h) => (
-                <th key={h} className="py-1 pr-3">
+            <tr className="text-muted text-left text-[13px]">
+              {head.map((h, i) => (
+                <th key={i} className="py-1 pr-3">
                   {h}
                 </th>
               ))}

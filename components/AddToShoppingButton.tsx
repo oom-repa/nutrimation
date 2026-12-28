@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { IconCart } from "@/components/Icons";
 import { useToast } from "@/components/Toast";
 import { porce } from "@/lib/format";
 import { useRepo } from "@/lib/repo/provider";
@@ -11,12 +10,12 @@ import type { Ingredient } from "@/lib/types";
 export function AddToShoppingButton({
   ingredients,
   servings,
-  label,
+  disabled,
   className,
 }: {
   ingredients: Ingredient[];
   servings: number;
-  label: string;
+  disabled?: boolean;
   className: string;
 }) {
   const toast = useToast();
@@ -28,7 +27,7 @@ export function AddToShoppingButton({
     <button
       type="button"
       className={className}
-      disabled={busy || addedFor === servings}
+      disabled={disabled || busy || addedFor === servings}
       data-testid="add-to-shopping"
       onClick={async () => {
         setBusy(true);
@@ -43,8 +42,7 @@ export function AddToShoppingButton({
         }
       }}
     >
-      <IconCart width={18} height={18} />{" "}
-      {addedFor === null ? label : addedFor === servings ? "V nákupním seznamu" : `Přičíst (${porce(servings)})`}
+      {addedFor === null ? "Do nákupu" : addedFor === servings ? "V nákupu" : "Přičíst"}
     </button>
   );
 }

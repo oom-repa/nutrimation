@@ -24,7 +24,7 @@ export function RegenerateDemoButton() {
       <button type="button" className="btn-secondary" disabled={state === "pending"} onClick={run} data-testid="regenerate-demo">
         {state === "pending" ? "Přegenerovávám…" : "Přegenerovat demo data"}
       </button>
-      {state === "done" && <p className="text-basil text-sm font-bold">Hotovo, demo je ve výchozím stavu.</p>}
+      {state === "done" && <p className="text-primary text-sm font-bold">Hotovo, demo je ve výchozím stavu.</p>}
       {state === "error" && <p className="text-danger text-sm font-bold">Nepovedlo se, zkuste to prosím znovu.</p>}
     </div>
   );

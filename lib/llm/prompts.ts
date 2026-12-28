@@ -1,4 +1,4 @@
-import type { SuggestRequest } from "./schemas.ts";
+import type { LightenRequest, SuggestRequest } from "./schemas.ts";
 
 const MEAL: Record<SuggestRequest["meal_type"], string> = {
   lunch: "oběd",
@@ -42,7 +42,9 @@ Pravidla:
 - Když počet porcí není uvedený, počítej se 4.
 - Pokud podklad není recept ani název jídla, nastav is_recipe na false a ostatní pole vyplň prázdně (prázdný název, nuly, prázdné seznamy).
 - Zachovej charakter jídla a postup; měň jen suroviny a techniku za lehčí varianty (30% šlehačka → 12% smetana nebo smetana s jogurtem, máslo → menší množství nebo jogurt, smažení → pečení nebo horkovzdušná fritéza, cukr → méně cukru nebo ovoce, majonéza → řecký jogurt, bílá mouka → celozrnná, tučné maso → libové apod.). Používej suroviny běžně dostupné v českých obchodech.
-- Pro každou náhradu uveď odhad ušetřených kcal na porci a jednu větu o dopadu na chuť a konzistenci.
+- Pro každou náhradu uveď odhad ušetřených kcal na porci, jednu větu o dopadu na chuť a konzistenci a taste_impact (same = chuť skoro stejná, slight = trochu jiná, notable = znatelně jiná). Buď upřímná, notable použij vždy, když to strávník pozná.
+- U surovin odlehčené verze vyplň replaces u každé, která se proti původní verzi změnila: krátce původní surovina („máslo“), nebo jen to, co se liší („30%“, „100 g“), u nově přidané suroviny „nově“. U nezměněných surovin null.
+- Součet kcal_saved_per_serving všech náhrad má odpovídat total_kcal_saved_per_serving.
 - Pokud některou surovinu není rozumné měnit, nech ji a do tabulky náhrad ji nedávej.
 - total_kcal_saved_per_serving = rozdíl kcal na porci mezi původní a odlehčenou verzí.
 - U obou verzí odhadni bílkoviny, tuky a sacharidy na porci.
@@ -54,4 +56,34 @@ export function lightenUserPrompt(req: { recipe_text?: string; page_text?: strin
   if (req.image) return "Recept k odlehčení je na přiložené fotce.";
   if (req.page_text) return `Recept k odlehčení ze stránky ${req.url ?? ""}:\n\n${req.page_text}`;
   return `Recept nebo název jídla k odlehčení:\n\n${req.recipe_text ?? ""}`;
+}
+
+export const RECALC_SYSTEM = `Jsi česká nutriční poradkyně a kuchařka. Recept už je odlehčený, ale uživatel některé výměny odmítl. Uprav odlehčenou verzi tak, aby v ní zůstaly jen ponechané výměny.
+Pravidla:
+- Původní recept, počet porcí, ponechané výměny a kcal na porci jsou dané. Nic z toho nepřepočítávej ani nezpochybňuj.
+- Vypnuté výměny vrať přesně do původního stavu: surovina, množství i technika jako v původním receptu, replaces null.
+- Ponechané výměny použij přesně tak, jak jsou uvedené. Žádnou další surovinu ani techniku neměň a nic nepřidávej.
+- Ostatní suroviny opiš z dosavadní odlehčené verze beze změny, včetně replaces. Množství uváděj na stejný počet porcí.
+- V postupu uprav jen kroky, kterých se vypnuté výměny týkají, ostatní opiš beze změny. Kroky piš krátce, ve vykání („osolte“, „přidejte“) a bez množství surovin; když krok obsahuje dobu, vyplň timer_seconds.
+- Bílkoviny, tuky a sacharidy na porci odhadni pro novou verzi tak, aby odpovídaly zadaným kcal.
+- Název nech, jak je; změň ho, jen když zmiňuje vypnutou výměnu.
+- Odpovídej pouze česky.`;
+
+export function recalcUserPrompt({ base, keep_original }: NonNullable<LightenRequest["recalc"]>): string {
+  const swaps = base.substitutions.map((s) => `- ${s.original} → ${s.replacement}`);
+  return [
+    `Původní recept: ${base.original_title}, porcí: ${base.servings}, ${base.original.kcal_per_serving} kcal na porci`,
+    JSON.stringify(base.original),
+    "",
+    `Dosavadní odlehčená verze (ještě se všemi výměnami): ${base.title}, čas: ${base.time_min ?? "neuvedený"}`,
+    JSON.stringify({ ingredients: base.lightened.ingredients, steps: base.lightened.steps, nutrition: base.lightened.nutrition }),
+    "",
+    "Vypnuté výměny, vrať je do původního stavu:",
+    ...keep_original.map((k) => `- ${k}`),
+    "",
+    "Ponechané výměny, použij přesně tyhle a žádné jiné:",
+    ...(swaps.length ? swaps : ["- žádné"]),
+    "",
+    `Nová verze má mít ${base.lightened.kcal_per_serving} kcal na porci.`,
+  ].join("\n");
 }

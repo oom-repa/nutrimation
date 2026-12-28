@@ -1,22 +1,29 @@
 @import "tailwindcss";
 
+/* Vizuální systém Nutrimation; předloha je v docs/design. */
 :root {
-  /* Barvy Nutrimation (podle loga): tmavě modrá, zelená, broskvová. Názvy proměnných zůstaly z původní verze:
-     "tomato" je hlavní barva (zelená), "basil" úspora, "peach" akcent. */
-  --bg: #f5f8f6;
+  --bg: #f4f6f2;
   --surface: #ffffff;
-  --surface-2: #eaf2ed;
-  --ink: #1d3557;
-  --muted: #5e6b7b;
-  --line: #d8e3dc;
-  --tomato: #1f7a5a;
-  --tomato-dark: #145c43;
-  --basil: #2e8b57;
-  --basil-soft: #e2f3e8;
-  --peach: #f2a35e;
-  --peach-soft: #fdeedd;
-  --butter: #f7c948;
-  --butter-soft: #fff3c4;
+  --surface-2: #e4e9e2; /* podklad přepínače se dvěma polohami */
+  --ink: #14243d;
+  --ink-2: #223a5e; /* prvky na tmavém podkladu */
+  --ink-3: #3a4f70; /* linky a čekající kroky na tmavém podkladu */
+  --muted: #586579;
+  --muted-strong: #47566b; /* vedlejší text na zeleném podkladu */
+  --on-ink-muted: #b9c6d8; /* vedlejší text na tmavém podkladu */
+  --line: #dde4dc;
+  --line-soft: #edf1ec;
+  --control: #8c97a6; /* vypnutý přepínač, okraj zaškrtávátka */
+  --primary: #17694d;
+  --primary-dark: #0f4c37;
+  --primary-soft: #e3f1e8;
+  --mint: #5fcb9b;
+  --mint-text: #8fe0bb;
+  --peach: #f2a35e; /* jen výplň, ne text */
+  --peach-light: #f7b77e;
+  --peach-dark: #c9772f;
+  --peach-text: #7a4210;
+  --peach-soft: #fcebd9;
   --danger: #b42318;
   --danger-soft: #fde8e6;
 }
@@ -26,20 +33,28 @@
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
   --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
   --color-muted: var(--muted);
+  --color-muted-strong: var(--muted-strong);
+  --color-on-ink-muted: var(--on-ink-muted);
   --color-line: var(--line);
-  --color-tomato: var(--tomato);
-  --color-tomato-dark: var(--tomato-dark);
-  --color-basil: var(--basil);
-  --color-basil-soft: var(--basil-soft);
+  --color-line-soft: var(--line-soft);
+  --color-control: var(--control);
+  --color-primary: var(--primary);
+  --color-primary-dark: var(--primary-dark);
+  --color-primary-soft: var(--primary-soft);
+  --color-mint: var(--mint);
+  --color-mint-text: var(--mint-text);
   --color-peach: var(--peach);
+  --color-peach-light: var(--peach-light);
+  --color-peach-dark: var(--peach-dark);
+  --color-peach-text: var(--peach-text);
   --color-peach-soft: var(--peach-soft);
-  --color-butter: var(--butter);
-  --color-butter-soft: var(--butter-soft);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
-  --font-sans: "Nunito", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
-  --radius-card: 1.25rem;
+  --font-sans: var(--font-figtree), "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-figtree), system-ui, sans-serif;
 }
 
 html {
@@ -51,44 +66,80 @@ html {
 body {
   min-height: 100dvh;
   font-family: var(--font-sans);
-  font-feature-settings: "ss01";
   text-rendering: optimizeLegibility;
   overscroll-behavior-y: none;
 }
 
+@layer base {
+  button:not(:disabled),
+  [role="switch"]:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+  .on-ink :focus-visible,
+  .on-ink:focus-visible {
+    outline-color: var(--mint);
+  }
+}
+
 @layer components {
-  .btn,
   .btn-primary,
   .btn-secondary,
-  .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-base font-bold transition select-none active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+  .btn-ghost,
+  .btn-peach {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-[14px] px-5 text-center text-base font-bold transition-colors select-none disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-primary {
-    @apply bg-tomato text-white shadow-[0_6px_0_0_var(--tomato-dark)] hover:brightness-105 active:translate-y-[2px] active:shadow-[0_4px_0_0_var(--tomato-dark)];
+    @apply bg-primary enabled:hover:bg-primary-dark text-white [a&]:hover:bg-primary-dark;
   }
   .btn-secondary {
-    @apply border-line bg-surface text-ink hover:border-tomato border-2;
+    @apply border-line bg-surface text-ink enabled:hover:border-primary [a&]:hover:border-primary border;
   }
   .btn-ghost {
-    @apply text-tomato-dark hover:bg-surface-2 bg-transparent;
+    @apply text-primary-dark enabled:hover:bg-primary-soft [a&]:hover:bg-primary-soft bg-transparent;
+  }
+  /* Hlavní tlačítko na tmavém podkladu. */
+  .btn-peach {
+    @apply bg-peach-light text-ink enabled:hover:bg-peach [a&]:hover:bg-peach font-extrabold;
   }
   .btn-sm {
-    @apply px-4 py-2 text-sm;
+    @apply min-h-11 rounded-xl px-4 text-sm;
+  }
+  .icon-btn {
+    @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors;
   }
   .card {
-    @apply border-line bg-surface rounded-[var(--radius-card)] border p-4 shadow-[0_2px_0_0_var(--line)];
+    @apply border-line bg-surface rounded-[18px] border p-4;
+  }
+  .card-ink {
+    @apply bg-ink rounded-2xl text-white;
   }
   .input {
-    @apply border-line bg-surface text-ink placeholder:text-muted/70 focus:border-tomato w-full rounded-2xl border-2 px-4 py-3 text-base outline-none;
+    @apply border-line bg-surface text-ink placeholder:text-muted focus:border-primary focus:ring-primary min-h-13 w-full rounded-[14px] border px-3.5 py-3 text-base outline-none focus:ring-1;
   }
   .chip {
-    @apply border-line bg-surface inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-sm font-semibold;
+    @apply border-line bg-surface inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-sm font-semibold;
   }
-  .label {
-    @apply text-muted mb-1 block text-xs font-extrabold tracking-wide uppercase;
+  .section-label {
+    @apply text-muted text-[13px] font-bold tracking-[0.04em] uppercase;
+  }
+  .field-label {
+    @apply text-ink mb-1.5 block text-sm font-semibold;
+  }
+  .display,
+  .h1,
+  .h2 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
   }
   .h1 {
-    @apply text-3xl font-black tracking-tight;
+    @apply text-[28px] leading-[1.12] font-extrabold;
+  }
+  .h2 {
+    @apply text-xl font-bold;
   }
 }
 
@@ -108,12 +159,22 @@ body {
 
 @keyframes pulse-ring {
   0% {
-    box-shadow: 0 0 0 0 rgba(228, 87, 46, 0.5);
+    box-shadow: 0 0 0 0 rgba(95, 203, 155, 0.6);
   }
   100% {
-    box-shadow: 0 0 0 18px rgba(228, 87, 46, 0);
+    box-shadow: 0 0 0 12px rgba(95, 203, 155, 0);
   }
 }
 .listening {
   animation: pulse-ring 1.2s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }

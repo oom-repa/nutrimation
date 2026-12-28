@@ -16,6 +16,13 @@ export function scaleIngredients<T extends Ingredient>(ingredients: T[], from: n
   return ingredients.map((i) => (i.amount === null ? i : { ...i, amount: round((i.amount * to) / from) }));
 }
 
+/** Přeškrtnutá původní hodnota („100 g“) přepočítaná na `to` porcí; texty bez množství („máslo“, „30%“) nechá být. */
+export function scaleReplaced(replaced: string, from: number, to: number): string {
+  const m = replaced.match(/^(\d+(?:[.,]\d+)?)(\s*[^\s\d%].*)$/);
+  if (!m || from <= 0 || to <= 0 || from === to) return replaced;
+  return String(round((Number(m[1].replace(",", ".")) * to) / from)).replace(".", ",") + m[2];
+}
+
 /** Počet porcí z adresy (?porce=6); nesmysl = null. */
 export function parseServings(value: string | undefined): number | null {
   const n = Number(value);

@@ -1,5 +1,5 @@
 /* Nutrimation service worker: offline app shell; API a přihlášení vždy ze sítě. */
-const CACHE = "nutrimation-v4";
+const CACHE = "nutrimation-v5";
 const PRECACHE = ["/", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png"];
 
 self.addEventListener("install", (event) => {

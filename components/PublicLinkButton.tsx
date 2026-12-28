@@ -7,7 +7,7 @@ export function PublicLinkButton({ className }: { className?: string }) {
   const toast = useToast();
   return (
     <button type="button" className={className} onClick={() => toast("Veřejný odkaz připravujeme, zatím použijte Sdílet.")} data-testid="public-link">
-      🔗 Veřejný odkaz (brzy)
+      Veřejný odkaz (brzy)
     </button>
   );
 }

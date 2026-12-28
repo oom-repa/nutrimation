@@ -82,7 +82,7 @@ export function IngredientInput({ catalog, exclude = [], onAdd, placeholder, aut
           aria-controls="ingredient-suggestions"
           aria-autocomplete="list"
           aria-label="Název suroviny"
-          placeholder={placeholder ?? "Přidat surovinu… (např. cibule)"}
+          placeholder={placeholder ?? "Přidat surovinu"}
           value={value}
           autoFocus={autoFocus}
           autoComplete="off"
@@ -98,27 +98,27 @@ export function IngredientInput({ catalog, exclude = [], onAdd, placeholder, aut
         />
         <button
           type="button"
-          className="btn-primary px-4"
+          className="btn-primary w-13 shrink-0 px-0"
           aria-label="Přidat"
           disabled={!value.trim()}
           onClick={() => commit(value)}
         >
-          <IconPlus />
+          <IconPlus width={22} height={22} strokeWidth={2.6} />
         </button>
       </div>
       {showList && (
         <ul
           id="ingredient-suggestions"
           role="listbox"
-          className="border-line bg-surface absolute inset-x-0 top-full z-30 mt-1 max-h-72 overflow-auto rounded-2xl border shadow-xl"
+          className="border-line bg-surface absolute inset-x-0 top-full z-30 mt-1 max-h-72 overflow-auto rounded-[14px] border shadow-[0_12px_28px_-12px_rgba(20,36,61,0.35)]"
         >
           {suggestions.map((s, i) => (
             <li
               key={s.name}
               role="option"
               aria-selected={i === activeIdx}
-              className={`flex cursor-pointer items-center justify-between px-4 py-2.5 text-sm ${
-                i === activeIdx ? "bg-surface-2" : ""
+              className={`flex cursor-pointer items-center justify-between min-h-11 px-4 text-[15px] ${
+                i === activeIdx ? "bg-primary-soft" : ""
               }`}
               onMouseEnter={() => setActive(i)}
               onMouseDown={(e) => {
@@ -126,8 +126,8 @@ export function IngredientInput({ catalog, exclude = [], onAdd, placeholder, aut
                 void commit(s.name);
               }}
             >
-              <span className="font-bold">{s.name}</span>
-              <span className="text-muted text-xs">{s.category}</span>
+              <span className="font-semibold">{s.name}</span>
+              <span className="text-muted text-[13px]">{s.category}</span>
             </li>
           ))}
         </ul>

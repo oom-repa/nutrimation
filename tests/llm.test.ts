@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { parseStreamed } from "../lib/llm/client.ts";
 import { normalizeLighten, normalizeSuggest } from "../lib/llm/normalize.ts";
 import { lightenUserPrompt } from "../lib/llm/prompts.ts";
-import { LightenRequestSchema, LightenResponseSchema, SuggestResponseSchema } from "../lib/llm/schemas.ts";
+import { LightenRequestSchema, LightenResponseSchema, LightenResultSchema, SuggestResponseSchema } from "../lib/llm/schemas.ts";
 import { STREAM_ERROR } from "../lib/llm/stream-protocol.ts";
 
 const recipe = {
@@ -60,7 +60,7 @@ test("Odlehči: náhrady a ušetřené kcal", () => {
     substitutions: [{ original: "250 ml šlehačky 30%", replacement: "250 ml smetany 12%", kcal_saved_per_serving: 110.6, note: "Řidší omáčka." }],
     total_kcal_saved_per_serving: 209.5,
   };
-  const result = normalizeLighten(parseStreamed(JSON.stringify(raw), LightenResponseSchema));
+  const result = normalizeLighten(parseStreamed(JSON.stringify(raw), LightenResultSchema));
   assert.equal(result.original.kcal_per_serving, 820);
   assert.equal(result.lightened.kcal_per_serving, 611);
   assert.equal(result.lightened.steps[0].timer_seconds, 600);
@@ -69,6 +69,20 @@ test("Odlehči: náhrady a ušetřené kcal", () => {
   assert.equal(result.total_kcal_saved_per_serving, 209);
   assert.deepEqual(result.original.nutrition, { protein_g: 40, fat_g: 56, carbs_g: 20 });
   assert.equal(result.lightened.nutrition.carbs_g, 0);
+  // starší záznam bez dopadu na chuť a označení surovin projde, od modelu se ale obojí vyžaduje
+  assert.equal(result.substitutions[0].taste_impact, undefined);
+  assert.equal(result.lightened.ingredients[0].replaces, null);
+  assert.equal(LightenResponseSchema.safeParse(raw).success, false);
+
+  const full = {
+    ...raw,
+    lightened: { ...raw.lightened, ingredients: [{ ...raw.lightened.ingredients[0], replaces: " 30% " }, { name: "sůl", amount: null, unit: null, replaces: "" }] },
+    substitutions: [{ ...raw.substitutions[0], taste_impact: "slight" }],
+  };
+  const complete = normalizeLighten(LightenResponseSchema.parse(full));
+  assert.equal(complete.substitutions[0].taste_impact, "slight");
+  assert.deepEqual(complete.lightened.ingredients.map((i) => i.replaces), ["30%", null]);
+  assert.equal(LightenResultSchema.safeParse({ ...full, substitutions: [{ ...raw.substitutions[0], taste_impact: "jiná" }] }).success, false);
 });
 
 test("Odlehči: vstup je právě jedno z textu, odkazu a fotky", () => {

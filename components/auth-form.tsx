@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { DemoLoginButtons } from "@/components/DemoLogin";
 import { ResendVerification, verifiedUrl } from "@/components/ResendVerification";
-import { AuthFrame, FormError, PasswordField } from "@/components/auth-ui";
+import { AuthFrame, AuthLink, FormError, PasswordField } from "@/components/auth-ui";
 import { authClient } from "@/lib/auth-client";
 import { authErrorCode, authErrorText } from "@/lib/auth-errors";
 
@@ -49,17 +49,18 @@ export function AuthForm({ mode, notice, noticeIsError = false }: { mode: "sign-
 
   if (waiting) {
     return (
-      <AuthFrame>
-        <section className="card flex flex-col gap-3" data-testid="verify-email">
-          <h1 className="text-xl font-extrabold">{waiting.justSent ? "Poslali jsme vám e-mail" : "Potvrďte svůj e-mail"}</h1>
-          <p className="text-sm">
-            {waiting.justSent ? "Klikněte na odkaz ve zprávě pro" : "Účet začne fungovat po kliknutí na odkaz ve zprávě pro"} <b>{waiting.email}</b>.
+      <AuthFrame title={waiting.justSent ? "Poslali jsme vám e-mail" : "Potvrďte svůj e-mail"}>
+        <section className="flex flex-col gap-4" data-testid="verify-email">
+          <p>
+            {waiting.justSent ? "Klikněte na odkaz ve zprávě pro" : "Účet začne fungovat po kliknutí na odkaz ve zprávě pro"} <b className="break-all">{waiting.email}</b>.
           </p>
-          <p className="text-muted text-sm">
-            Nic nepřišlo? Podívejte se do spamu. Pokud už účet máte, zpráva nepřijde a stačí se přihlásit.
-          </p>
+          <p className="text-muted text-[15px]">Nic nepřišlo? Podívejte se do spamu. Pokud už účet máte, zpráva nepřijde a stačí se přihlásit.</p>
           <ResendVerification email={waiting.email} />
-          <Link href="/auth/sign-in" className="text-muted text-center text-sm underline" onClick={() => setWaiting(null)}>
+          <Link
+            href="/auth/sign-in"
+            className="text-primary flex min-h-11 items-center self-center text-[15px] font-bold underline underline-offset-2"
+            onClick={() => setWaiting(null)}
+          >
             Zpět na přihlášení
           </Link>
         </section>
@@ -68,25 +69,38 @@ export function AuthForm({ mode, notice, noticeIsError = false }: { mode: "sign-
   }
 
   return (
-    <AuthFrame>
+    <AuthFrame
+      title={signUp ? "Založit účet" : "Vítejte zpět"}
+      subtitle={signUp ? "Vložte recept a uvidíte výsledek během chvilky." : "Vaše recepty a úspory čekají."}
+      footer={
+        signUp ? (
+          <>
+            Už účet máte? <AuthLink href="/auth/sign-in">Přihlaste se</AuthLink>
+          </>
+        ) : (
+          <>
+            Ještě nemáte účet? <AuthLink href="/auth/sign-up">Založit účet</AuthLink>
+          </>
+        )
+      }
+    >
       {notice && (
         <p
-          className={`mb-4 rounded-2xl p-4 text-sm font-semibold ${noticeIsError ? "bg-danger-soft text-danger" : "bg-basil-soft"}`}
+          className={`rounded-2xl p-4 text-sm font-semibold ${noticeIsError ? "bg-danger-soft text-danger" : "bg-primary-soft text-primary-dark"}`}
           role={noticeIsError ? "alert" : "status"}
         >
           {notice}
         </p>
       )}
-      <form onSubmit={submit} className="card flex flex-col gap-3">
-        <h1 className="text-xl font-extrabold">{signUp ? "Založit účet" : "Přihlášení"}</h1>
+      <form onSubmit={submit} className="flex flex-col gap-4">
         {signUp && (
           <label>
-            <span className="label">Jméno</span>
+            <span className="field-label">Jméno</span>
             <input name="name" required maxLength={100} autoComplete="name" className="input" />
           </label>
         )}
         <label>
-          <span className="label">E-mail</span>
+          <span className="field-label">E-mail</span>
           {/* Při přihlášení type=text: projde i jméno ukázkového účtu. */}
           <input
             name="email"
@@ -101,7 +115,7 @@ export function AuthForm({ mode, notice, noticeIsError = false }: { mode: "sign-
         <PasswordField name="password" label={signUp ? "Heslo (aspoň 8 znaků)" : "Heslo"} isNew={signUp} />
         <FormError>{error}</FormError>
         {signUp && (
-          <p className="text-muted text-xs">
+          <p className="text-muted text-[13px]">
             Založením účtu souhlasíte s podmínkami testovacího provozu a se{" "}
             <Link href="/udaje" className="underline">
               zpracováním údajů
@@ -109,22 +123,26 @@ export function AuthForm({ mode, notice, noticeIsError = false }: { mode: "sign-
             .
           </p>
         )}
-        <button disabled={pending} className="btn-primary mt-1">
+        <button disabled={pending} className="btn-primary mt-1 min-h-14 rounded-2xl text-[17px]">
           {pending ? "Moment…" : signUp ? "Založit účet" : "Přihlásit se"}
         </button>
         {!signUp && (
-          <Link href="/auth/forgot-password" className="text-muted text-center text-sm underline">
+          <AuthLink href="/auth/forgot-password" className="self-center font-semibold">
             Zapomněli jste heslo?
-          </Link>
+          </AuthLink>
         )}
-        <Link href={signUp ? "/auth/sign-in" : "/auth/sign-up"} className="text-muted text-center text-sm underline">
-          {signUp ? "Už mám účet, přihlásit" : "Nemám účet, založit"}
-        </Link>
       </form>
       {!signUp && (
-        <section className="mt-4" aria-label="Ukázkový účet">
-          <DemoLoginButtons />
-        </section>
+        <>
+          <p className="text-muted before:bg-line after:bg-line flex items-center gap-3 text-[13px] font-semibold before:h-px before:flex-1 after:h-px after:flex-1">nebo</p>
+          <section className="card flex flex-col gap-3" aria-label="Ukázkový účet">
+            <div>
+              <h2 className="font-bold">Jen se podívat</h2>
+              <p className="text-muted mt-0.5 text-sm">Sdílený ukázkový účet s hotovými recepty. Nevkládejte do něj nic osobního.</p>
+            </div>
+            <DemoLoginButtons />
+          </section>
+        </>
       )}
     </AuthFrame>
   );
