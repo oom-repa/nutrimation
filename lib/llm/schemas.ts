@@ -52,22 +52,6 @@ export type SuggestedRecipe = z.infer<typeof SuggestedRecipeSchema>;
 
 export const ImageMediaTypeSchema = z.enum(["image/jpeg", "image/png", "image/webp", "image/gif"]);
 
-/** Recept k odlehčení: text (celý recept, nebo jen název jídla), odkaz na stránku s receptem, nebo fotka (base64). Právě jedno z toho. */
-export const LightenRequestSchema = z
-  .object({
-    recipe_text: z.string().trim().min(3).max(8000).optional(),
-    url: z.string().trim().url().max(2000).optional(),
-    image: z
-      .object({
-        media_type: ImageMediaTypeSchema,
-        data: z.string().min(100).max(4_000_000).describe("base64 bez prefixu data:"),
-      })
-      .optional(),
-    keep_original: z.array(z.string().trim().min(1).max(1000)).max(50).optional().describe("Výměny, které uživatel vypnul"),
-  })
-  .refine((r) => [r.recipe_text, r.url, r.image].filter(Boolean).length === 1, "Pošlete text, odkaz, nebo fotku.");
-export type LightenRequest = z.infer<typeof LightenRequestSchema>;
-
 const PlainIngredientSchema = z.object({
   name: z.string(),
   amount: z.number().nullable(),
@@ -117,14 +101,16 @@ function lightenSchema<I extends z.ZodType, S extends z.ZodType>(lightenedIngred
   });
 }
 
+const LightenedIngredientSchema = PlainIngredientSchema.extend({
+  replaces: z
+    .string()
+    .nullable()
+    .describe("Co surovina nahradila, krátce: původní surovina nebo množství ('máslo', '30%', '100 g'), u přidané suroviny 'nově'; null = beze změny"),
+});
+
 /** Co má vrátit model. */
 export const LightenResponseSchema = lightenSchema(
-  PlainIngredientSchema.extend({
-    replaces: z
-      .string()
-      .nullable()
-      .describe("Co surovina nahradila, krátce: původní surovina nebo množství ('máslo', '30%', '100 g'), u přidané suroviny 'nově'; null = beze změny"),
-  }),
+  LightenedIngredientSchema,
   z.object({
     ...swap,
     taste_impact: TasteImpactSchema.describe("same = chuť skoro stejná, slight = trochu jiná, notable = znatelně jiná"),
@@ -137,3 +123,36 @@ export const LightenResultSchema = lightenSchema(
   z.object({ ...swap, taste_impact: TasteImpactSchema.optional() }),
 );
 export type LightenResult = z.infer<typeof LightenResultSchema>;
+
+/** Co má model vrátit při přepočtu: jen odlehčenou verzi, zbytek je daný. */
+export const RecalcResponseSchema = z.object({
+  title: z.string().describe("Název odlehčené verze"),
+  time_min: z.number().nullable(),
+  lightened: z.object({
+    ingredients: z.array(LightenedIngredientSchema),
+    steps: z.array(LlmStepSchema),
+    nutrition: NutritionSchema,
+  }),
+});
+export type RecalcResponse = z.infer<typeof RecalcResponseSchema>;
+
+/** Recept k odlehčení: text (celý recept, nebo jen název jídla), odkaz na stránku s receptem, fotka (base64), nebo přepočet zobrazeného výsledku (lib/recalc.ts). Právě jedno z toho. */
+export const LightenRequestSchema = z
+  .object({
+    recipe_text: z.string().trim().min(3).max(8000).optional(),
+    url: z.string().trim().url().max(2000).optional(),
+    image: z
+      .object({
+        media_type: ImageMediaTypeSchema,
+        data: z.string().min(100).max(4_000_000).describe("base64 bez prefixu data:"),
+      })
+      .optional(),
+    recalc: z
+      .object({
+        base: LightenResultSchema.refine((r) => JSON.stringify(r).length <= 60_000, "Příliš dlouhý recept.").describe("Zobrazený výsledek jen s ponechanými výměnami"),
+        keep_original: z.array(z.string().trim().min(1).max(1000)).min(1).max(50).describe("Výměny, které uživatel vypnul"),
+      })
+      .optional(),
+  })
+  .refine((r) => [r.recipe_text, r.url, r.image, r.recalc].filter(Boolean).length === 1, "Pošlete text, odkaz, fotku, nebo přepočet.");
+export type LightenRequest = z.infer<typeof LightenRequestSchema>;

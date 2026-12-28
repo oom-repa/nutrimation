@@ -89,8 +89,6 @@ test("Odlehči: vstup je právě jedno z textu, odkazu a fotky", () => {
   assert.ok(LightenRequestSchema.safeParse({ recipe_text: "Guláš: 1 kg hovězího, 3 cibule, paprika, kmín." }).success);
   assert.ok(LightenRequestSchema.safeParse({ url: "https://www.recepty.cz/recept/gulas" }).success);
   assert.ok(LightenRequestSchema.safeParse({ image: { media_type: "image/jpeg", data: "A".repeat(200) } }).success);
-  assert.ok(LightenRequestSchema.safeParse({ recipe_text: "guláš", keep_original: ["80 g sádla"] }).success);
-  assert.equal(LightenRequestSchema.safeParse({ keep_original: ["80 g sádla"] }).success, false);
   assert.equal(LightenRequestSchema.safeParse({}).success, false);
   assert.ok(LightenRequestSchema.safeParse({ recipe_text: "guláš" }).success, "stačí název jídla");
   assert.equal(LightenRequestSchema.safeParse({ recipe_text: " a " }).success, false);
@@ -104,6 +102,4 @@ test("Odlehči: prompt podle druhu vstupu", () => {
   assert.match(lightenUserPrompt({ recipe_text: "Guláš" }), /Guláš/);
   assert.match(lightenUserPrompt({ url: "https://a.cz/r", page_text: "Svíčková" }), /https:\/\/a\.cz\/r[\s\S]*Svíčková/);
   assert.match(lightenUserPrompt({ image: {} }), /fotce/);
-  assert.doesNotMatch(lightenUserPrompt({ recipe_text: "Guláš", keep_original: [] }), /nenahrazuj/);
-  assert.match(lightenUserPrompt({ image: {}, keep_original: ["50 g másla", "smažení"] }), /fotce[\s\S]*nenahrazuj:\n- 50 g másla\n- smažení$/);
 });

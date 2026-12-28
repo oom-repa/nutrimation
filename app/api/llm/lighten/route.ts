@@ -2,8 +2,8 @@ import type { ContentBlockParam } from "@anthropic-ai/sdk/resources/messages";
 import { releaseAiCall } from "@/lib/ai-limit";
 import { streamStructured } from "@/lib/llm/anthropic";
 import { requireAiUser, takeAiCall } from "@/lib/llm/guard";
-import { LIGHTEN_SYSTEM, lightenUserPrompt } from "@/lib/llm/prompts";
-import { LightenRequestSchema, LightenResponseSchema } from "@/lib/llm/schemas";
+import { LIGHTEN_SYSTEM, RECALC_SYSTEM, lightenUserPrompt, recalcUserPrompt } from "@/lib/llm/prompts";
+import { LightenRequestSchema, LightenResponseSchema, RecalcResponseSchema } from "@/lib/llm/schemas";
 import { fetchRecipePage, RecipePageError } from "@/lib/recipe-page";
 
 export const maxDuration = 300;
@@ -11,6 +11,7 @@ export const maxDuration = 300;
 /**
  * Hlavní funkce Nutrimation – odlehčení receptu. Vstup: text, odkaz na stránku s receptem, nebo fotka.
  * Výstup: původní vs. odlehčená verze, náhrady, úspora kcal a živiny (streamovaný JSON).
+ * Přepočet po vypnutí výměn (`recalc`) vrací jen odlehčenou verzi, výsledek skládá lib/recalc.ts.
  */
 export async function POST(request: Request) {
   const user = await requireAiUser();
@@ -33,6 +34,11 @@ export async function POST(request: Request) {
   const limited = await takeAiCall(user.id);
   if (limited) return limited;
 
+  const onError = () => releaseAiCall(user.id);
+  if (req.recalc) {
+    return streamStructured({ system: RECALC_SYSTEM, user: recalcUserPrompt(req.recalc), schema: RecalcResponseSchema, maxTokens: 16000, onError });
+  }
+
   const text = lightenUserPrompt({ ...req, page_text: pageText });
   const content: string | ContentBlockParam[] = req.image
     ? [
@@ -46,6 +52,6 @@ export async function POST(request: Request) {
     user: content,
     schema: LightenResponseSchema,
     maxTokens: 16000,
-    onError: () => releaseAiCall(user.id),
+    onError,
   });
 }

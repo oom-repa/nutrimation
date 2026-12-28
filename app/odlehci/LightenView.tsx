@@ -15,7 +15,8 @@ import { savingsSummary } from "@/lib/impact";
 import { inputKind, isReady } from "@/lib/lighten-input";
 import { fetchStructured } from "@/lib/llm/client";
 import { normalizeLighten } from "@/lib/llm/normalize";
-import { LightenResultSchema, type LightenResult } from "@/lib/llm/schemas";
+import { LightenResultSchema, RecalcResponseSchema, type LightenResult } from "@/lib/llm/schemas";
+import { applyRecalc, recalcRequest } from "@/lib/recalc";
 import { useRepo } from "@/lib/repo/provider";
 import { DEFAULT_SERVINGS, scaleIngredients } from "@/lib/servings";
 import { detectTimerSeconds } from "@/lib/timer-detect";
@@ -25,22 +26,7 @@ import { LightenResultView } from "./LightenResultView";
 /** Parametr adresy se zobrazeným výsledkem: díky němu se systémové zpět vrátí na formulář. */
 const PARAM = "vysledek";
 
-type Shown = {
-  key: string;
-  result: LightenResult;
-  input: HistoryInput;
-  /** Fotka se do historie neukládá, pro přepočet ji držíme jen tady. */
-  photo: EncodedImage | null;
-};
-
-type Run = {
-  body: { recipe_text?: string; url?: string; image?: { media_type: string; data: string } };
-  input: HistoryInput;
-  photo: EncodedImage | null;
-  servings: number;
-};
-
-const photoBody = (p: EncodedImage) => ({ image: { media_type: p.media_type, data: p.data } });
+type Shown = { key: string; result: LightenResult; input: HistoryInput };
 
 /** `recipeId` = uložený recept z kuchařky, kterým se předvyplní text. */
 export function LightenView({ recipeId }: { recipeId?: string }) {
@@ -111,7 +97,7 @@ export function LightenView({ recipeId }: { recipeId?: string }) {
         return;
       }
       historyId.current = Promise.resolve(entry.id);
-      show({ result: entry.result, input: entry.input, photo: null }, entry.servings, entry.recipe_id);
+      show({ result: entry.result, input: entry.input }, entry.servings, entry.recipe_id);
     } catch {
       toast("Záznam se nepodařilo otevřít", "error");
     }
@@ -140,21 +126,14 @@ export function LightenView({ recipeId }: { recipeId?: string }) {
     }
   }
 
-  async function run({ body, input, photo, servings }: Run) {
+  /** Zavolá AI přes `load`, výsledek zobrazí a zapíše do historie. */
+  async function run(input: HistoryInput, servings: number, load: () => Promise<LightenResult>) {
     setBusy(true);
     setError(null);
     setProgress(0);
     try {
-      const raw = await fetchStructured(
-        "/api/llm/lighten",
-        input.keep_original?.length ? { ...body, keep_original: input.keep_original } : body,
-        LightenResultSchema,
-        setProgress,
-      );
-      if (!raw.is_recipe || raw.lightened.ingredients.length === 0)
-        throw new Error("V tomhle jsme žádný recept nenašli. Zkuste jiný odkaz, ostřejší fotku, nebo napište název jídla či celý recept.");
-      const result = normalizeLighten(raw);
-      show({ result, input, photo }, servings, null);
+      const result = normalizeLighten(await load());
+      show({ result, input }, servings, null);
       historyId.current = repo.addLightenHistory({ input, result, servings }).catch((e) => {
         console.error("Odlehčení se nepodařilo zapsat do historie", e); // výsledek je vidět i bez ní
         return null;
@@ -167,38 +146,39 @@ export function LightenView({ recipeId }: { recipeId?: string }) {
     }
   }
 
+  function lighten(body: { recipe_text: string } | { url: string } | { image: { media_type: string; data: string } }, input: HistoryInput, servings = DEFAULT_SERVINGS) {
+    void run(input, servings, async () => {
+      const raw = await fetchStructured("/api/llm/lighten", body, LightenResultSchema, setProgress);
+      if (!raw.is_recipe || raw.lightened.ingredients.length === 0)
+        throw new Error("V tomhle jsme žádný recept nenašli. Zkuste jiný odkaz, ostřejší fotku, nebo napište název jídla či celý recept.");
+      return raw;
+    });
+  }
+
   function lightenText(value: string) {
     const trimmed = value.trim();
     if (!isReady(trimmed)) return;
     // Recept z kuchařky si nechá svůj počet porcí, jinak začínáme na 4.
     const start = stored && value === text && typed === null ? stored.servings : DEFAULT_SERVINGS;
-    if (inputKind(trimmed) === "url") {
-      void run({ body: { url: trimmed }, input: { kind: "url", original: `Recept z odkazu: ${trimmed}`, url: trimmed }, photo: null, servings: start });
-    } else {
-      void run({ body: { recipe_text: value }, input: { kind: "text", original: value, url: null }, photo: null, servings: start });
-    }
+    if (inputKind(trimmed) === "url") lighten({ url: trimmed }, { kind: "url", original: `Recept z odkazu: ${trimmed}`, url: trimmed }, start);
+    else lighten({ recipe_text: value }, { kind: "text", original: value, url: null }, start);
   }
 
   function submit() {
-    if (image) void run({ body: photoBody(image), input: { kind: "photo", original: "Recept z fotky", url: null }, photo: image, servings: DEFAULT_SERVINGS });
+    if (image) lighten({ image: { media_type: image.media_type, data: image.data } }, { kind: "photo", original: "Recept z fotky", url: null });
     else lightenText(text);
   }
 
-  /** Stejný vstup znovu, vypnuté výměny zůstanou původní (i ty z předchozích přepočtů). */
+  /** Přepočet zobrazeného výsledku bez vypnutých výměn; původní recept, ponechané výměny ani úspora se nemění. */
   function recalculate() {
-    if (!active) return;
-    const { result, input, photo } = active;
-    const keep = [...(input.keep_original ?? []), ...off.map((i) => result.substitutions[i].original.slice(0, 1000))];
-    const body =
-      input.kind === "url" && input.url
-        ? { url: input.url }
-        : input.kind !== "photo"
-          ? { recipe_text: input.original }
-          : photo
-            ? photoBody(photo)
-            : // Fotka z historie už není, zbyl z ní přečtený původní recept.
-              { recipe_text: recipeToText({ title: result.original_title, servings: result.servings, ingredients: result.original.ingredients, steps: [] }) };
-    void run({ body, input: { ...input, keep_original: [...new Set(keep)].slice(-50) }, photo, servings });
+    if (!active || off.length === 0) return;
+    const { result, input } = active;
+    const recalc = recalcRequest(result, off, input.keep_original);
+    void run({ ...input, keep_original: recalc.keep_original }, servings, async () => {
+      const response = await fetchStructured("/api/llm/lighten", { recalc }, RecalcResponseSchema, setProgress);
+      if (response.lightened.ingredients.length === 0) throw new Error("Přepočet se nepovedl, zkuste to znovu.");
+      return applyRecalc(recalc, response);
+    });
   }
 
   async function save(): Promise<string | null> {

@@ -13,7 +13,7 @@ export const HistoryEntrySchema = z.object({
     kind: z.enum(["text", "url", "photo"]),
     original: z.string().max(10_000),
     url: z.string().max(2000).nullable(),
-    /** Výměny, které uživatel vypnul před přepočtem; další přepočet je musí vynechat taky. */
+    /** Výměny, které uživatel vypnul před přepočtem; platí i pro další přepočet. */
     keep_original: z.array(z.string().max(1000)).max(50).optional(),
   }),
   result: LightenResultSchema.refine((r) => JSON.stringify(r).length <= 100_000, "Příliš dlouhý recept."),
