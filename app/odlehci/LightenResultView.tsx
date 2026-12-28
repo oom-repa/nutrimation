@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 import { ActionBar } from "@/components/ActionBar";
 import { AddToShoppingButton } from "@/components/AddToShoppingButton";
 import { IconCheck } from "@/components/Icons";
-import { IngredientsSection, StepsCard } from "@/components/RecipeParts";
+import { IngredientsSection, StepsCard, SwapServingsNote } from "@/components/RecipeParts";
 import { ImpactCard, NutritionTable, SavingsBadge } from "@/components/Savings";
 import { ShareButton } from "@/components/ShareButton";
 import { SubstitutionTable } from "@/components/SubstitutionTable";
@@ -97,6 +97,7 @@ export function LightenResultView({
           <h2 className="h2">Co měníme</h2>
           {result.substitutions.length > 0 && <p className="text-muted text-[13px]">Výměnu, kterou nechcete, vypněte</p>}
         </div>
+        {result.substitutions.length > 0 && <SwapServingsNote servings={servings} base={result.servings} />}
         <SubstitutionTable rows={result.substitutions} off={off} disabled={saving} onToggle={onToggle} />
       </section>
 

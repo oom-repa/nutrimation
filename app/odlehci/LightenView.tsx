@@ -18,7 +18,7 @@ import { normalizeLighten } from "@/lib/llm/normalize";
 import { LightenResultSchema, RecalcResponseSchema, type LightenResult } from "@/lib/llm/schemas";
 import { applyRecalc, recalcRequest } from "@/lib/recalc";
 import { useRepo } from "@/lib/repo/provider";
-import { DEFAULT_SERVINGS, scaleIngredients } from "@/lib/servings";
+import { DEFAULT_SERVINGS, initialServings, scaleIngredients } from "@/lib/servings";
 import { detectTimerSeconds } from "@/lib/timer-detect";
 import { LightenForm } from "./LightenForm";
 import { LightenResultView } from "./LightenResultView";
@@ -126,13 +126,14 @@ export function LightenView({ recipeId }: { recipeId?: string }) {
     }
   }
 
-  /** Zavolá AI přes `load`, výsledek zobrazí a zapíše do historie. */
-  async function run(input: HistoryInput, servings: number, load: () => Promise<LightenResult>) {
+  /** Zavolá AI přes `load`, výsledek zobrazí a zapíše do historie. `saved` = počet porcí, který si uživatel už zvolil. */
+  async function run(input: HistoryInput, saved: number | undefined, load: () => Promise<LightenResult>) {
     setBusy(true);
     setError(null);
     setProgress(0);
     try {
       const result = normalizeLighten(await load());
+      const servings = initialServings(result.servings, saved);
       show({ result, input }, servings, null);
       historyId.current = repo.addLightenHistory({ input, result, servings }).catch((e) => {
         console.error("Odlehčení se nepodařilo zapsat do historie", e); // výsledek je vidět i bez ní
@@ -146,8 +147,8 @@ export function LightenView({ recipeId }: { recipeId?: string }) {
     }
   }
 
-  function lighten(body: { recipe_text: string } | { url: string } | { image: { media_type: string; data: string } }, input: HistoryInput, servings = DEFAULT_SERVINGS) {
-    void run(input, servings, async () => {
+  function lighten(body: { recipe_text: string } | { url: string } | { image: { media_type: string; data: string } }, input: HistoryInput, saved?: number) {
+    void run(input, saved, async () => {
       const raw = await fetchStructured("/api/llm/lighten", body, LightenResultSchema, setProgress);
       if (!raw.is_recipe || raw.lightened.ingredients.length === 0)
         throw new Error("V tomhle jsme žádný recept nenašli. Zkuste jiný odkaz, ostřejší fotku, nebo napište název jídla či celý recept.");
@@ -158,8 +159,8 @@ export function LightenView({ recipeId }: { recipeId?: string }) {
   function lightenText(value: string) {
     const trimmed = value.trim();
     if (!isReady(trimmed)) return;
-    // Recept z kuchařky si nechá svůj počet porcí, jinak začínáme na 4.
-    const start = stored && value === text && typed === null ? stored.servings : DEFAULT_SERVINGS;
+    // Recept z kuchařky si nechá svůj počet porcí, jinak platí ten z receptu.
+    const start = stored && value === text && typed === null ? stored.servings : undefined;
     if (inputKind(trimmed) === "url") lighten({ url: trimmed }, { kind: "url", original: `Recept z odkazu: ${trimmed}`, url: trimmed }, start);
     else lighten({ recipe_text: value }, { kind: "text", original: value, url: null }, start);
   }

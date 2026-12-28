@@ -1,6 +1,6 @@
 # Nutrimation – odlehčené recepty
 
-Mobilní webová appka (PWA), která **odlehčí jakýkoliv recept**: vložíte text, odkaz na stránku s receptem nebo fotku a AI vrátí týž recept ve zdravější verzi. Výsledek má „Savings Badge“ (ušetřené kcal na porci i na celý recept, procento úspory), tabulku náhrad s dopadem na chuť, srovnání bílkovin, tuků a sacharidů, výpočet „Malá změna, velká proměna“ (co úspora udělá za rok) a jedním klikem nákupní seznam. Vedlejší funkce v menu „Další“: rychlovka ze spíže (návrh receptů z toho, co je doma), spíž a vaření krok po kroku nahlas.
+Mobilní webová appka (PWA), která **odlehčí jakýkoliv recept**: vložíte text, odkaz na stránku s receptem nebo fotku a AI vrátí týž recept ve zdravější verzi. Výsledek má „Savings Badge“ (ušetřené kcal na porci i na celý recept, procento úspory), tabulku náhrad s dopadem na chuť, srovnání bílkovin, tuků a sacharidů, výpočet „Malá změna, velká proměna“ (co úspora udělá za rok) a jedním klikem nákupní seznam. Vedlejší funkce: rychlovka ze spíže (návrh receptů z toho, co je doma), spíž a vaření krok po kroku nahlas.
 
 Adresa: **https://nutrimation.com**. Appka je v testovacím provozu.
 

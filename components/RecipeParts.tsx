@@ -68,6 +68,16 @@ export function IngredientsSection({
   );
 }
 
+/** U výměn: jejich text od AI se nepřepočítává, platí pro porce z receptu. */
+export function SwapServingsNote({ servings, base }: { servings: number; base: number }) {
+  if (servings === base) return null;
+  return (
+    <p className="text-muted -mt-1 text-[13px]" data-testid="swaps-servings">
+      Množství ve výměnách platí pro {porce(base)}.
+    </p>
+  );
+}
+
 /** Postup sbalený do jednoho řádku s úryvkem prvního kroku. */
 export function StepsCard({ steps, open: initial = false }: { steps: { text: string }[]; open?: boolean }) {
   const [open, setOpen] = useState(initial);
