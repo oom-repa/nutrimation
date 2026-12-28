@@ -9,7 +9,7 @@ import { Empty } from "@/components/Empty";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import { IconLeaf, IconTrash } from "@/components/Icons";
 import { PublicLinkButton } from "@/components/PublicLinkButton";
-import { IngredientsSection, StepsCard } from "@/components/RecipeParts";
+import { IngredientsSection, StepsCard, SwapServingsNote } from "@/components/RecipeParts";
 import { ImpactCard, NutritionTable, SavingsBadge } from "@/components/Savings";
 import { ShareButton } from "@/components/ShareButton";
 import { SubstitutionTable } from "@/components/SubstitutionTable";
@@ -80,6 +80,7 @@ export function RecipeDetail({ id }: { id: string }) {
           <SavingsBadge original={originalKcal} lightened={kcal ?? 0} saved={saved} />
           <section className="flex flex-col gap-2.5">
             <h2 className="h2">Co jsme vyměnili</h2>
+            {light.substitutions.length > 0 && <SwapServingsNote servings={servings} base={base} />}
             <SubstitutionTable rows={light.substitutions} />
           </section>
         </>
