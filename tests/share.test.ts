@@ -20,7 +20,7 @@ test("sdílený text má název, úsporu, suroviny i postup", () => {
   assert.equal(
     shareText(recipe),
     [
-      "Lehčí penne\n4 porce · 30 min · ~450 kcal/porci\n🥗 Odlehčeno: −150 kcal na porci (−25 %)",
+      "Lehčí penne\n4 porce · 30 min · ~450 kcal/porci\nOdlehčeno: −150 kcal na porci (−25 %)",
       "Suroviny:\n• 400 g penne\n• sůl",
       "Postup:\n1. Uvařte těstoviny.\n2. Promíchejte.",
       "Kalorie jsou orientační odhad.",
