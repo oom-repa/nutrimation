@@ -1,8 +1,10 @@
 # Nutrimation – odlehčené recepty
 
+**Běží na:** https://nutrimation.com
+
 Mobilní webová appka (PWA), která **odlehčí jakýkoliv recept**: vložíte text, odkaz na stránku s receptem nebo fotku a AI vrátí týž recept ve zdravější verzi. Výsledek má „Savings Badge“ (ušetřené kcal na porci i na celý recept, procento úspory), tabulku náhrad s dopadem na chuť, srovnání bílkovin, tuků a sacharidů, výpočet „Malá změna, velká proměna“ (co úspora udělá za rok) a jedním klikem nákupní seznam. Vedlejší funkce: rychlovka ze spíže (návrh receptů z toho, co je doma), spíž a vaření krok po kroku nahlas.
 
-Adresa: **https://nutrimation.com**. Appka je v testovacím provozu.
+Appka je v testovacím provozu.
 
 **Stack:** Next.js 16 (App Router) + TypeScript + Tailwind, Neon Postgres + Drizzle, Neon Auth (e-mail + heslo), Anthropic API (Claude, strukturovaný výstup, streamovaný; u fotky obrázek ve zprávě), Web Speech API + Wake Lock v prohlížeči. Hosting Vercel (`fra1`), `Dockerfile` jako záložní cesta.
 
